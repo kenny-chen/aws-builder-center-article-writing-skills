@@ -7,6 +7,8 @@
 4. 字数： 建议控制在 *4,000–5,500个英文单词*。删除重复说明，优先保留代码、测试和结果。
 5. 图片： 建议使用 *5–8张技术图片*。包括架构图、实测截图和数据图表，以直接支持核心结论。
 
+[AWS Community Builders Speed Run 2 Winners](https://builder.aws.com/content/3Mc0aUdLmACiQSYCYfRCBaxkm4Y/aws-community-builders-speed-run-2-winners)
+
 ---
 
 ## 一、原创贡献、实测证据和可复现性决定文章得分
