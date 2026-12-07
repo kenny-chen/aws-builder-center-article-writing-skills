@@ -1,0 +1,86 @@
+![AWS Community Builders](assets/banner.svg)
+
+## 一、原创贡献、实测证据和可复现性决定文章得分
+
+> 建议：优先投入**原创贡献、实测证据和可复现性**，这三项合计占54%；再补充技术原理、生产价值、失败取舍、清晰结构及成本安全证据。
+
+| 标准 | 权重 | 实际判断重点 |
+| --- | --- | --- |
+| ① 原创技术贡献 | 20% | 解决少见问题；是否提出新架构、方法或发现 |
+| ② 实验与数据证据 | 18% | 有实测、基准、延迟数据、多轮实验或攻击测试 |
+| ③ 可复现程度 | 16% | 提供代码、IaC、命令、配置、验证及清理步骤 |
+| ④ 技术深度与准确度 | 14% | 解释底层机制、边界条件及原因，而非只写操作步骤 |
+| ⑤ 生产环境实用性 | 12% | 用于真实系统；是否考虑扩展、安全、可靠性与运维 |
+| ⑥ 失败与取舍透明度 | 8% | 记录失败、限制、替代方案和“为什么不用其他方案” |
+| ⑦ 文章结构与表达 | 7% | 问题、架构、实施、验证及结论是否清楚连贯 |
+| ⑧ 成本、安全与清理完整度 | 5% | 说明费用、安全风险、权限、资源清理和生产检查表 |
+
+评分公式：每项按 0–10分。总分 = Σ（单项分 ÷ 10 × 权重）
+
+## 二、高质量技术文章从难题出发，用实测证据得出明确结论
+
+> 建议：按**问题、构建、验证、结果、失败、限制、清理、结论**的证据链组织文章，确保每个核心结论都有代码、日志或实测数据支持。
+
+1. 标题： 具体技术 + 实际挑战 + 证据
+2. 开场： 说明真实问题及现有方法不足
+3. 快速结论： 先交代最重要发现
+4. What You will Build： 最终架构和成果
+5. 设计选择： 为什么选这些服务
+6. 实施步骤： 提供命令、代码和配置
+7. 验证方法： 说明怎样证明它正常工作
+8. 测量结果： 性能、成本、准确度或安全结果
+9. 失败与修正： 哪些方法不成功，以及原因
+10. 限制： 没有测试什么、适用边界是什么
+11. Clean Up： 删除资源及避免继续收费
+12. Takeaway： 给出明确使用建议
+
+## 三、获奖文章多为四千至五千字，重点是实证深度
+
+> 建议：每篇在 5,500 字。
+
+获奖文章中位数约 4,405 字，最短约 2,120 字，最长约 5,490 字。
+
+| # | 文章标题 | 约字数 | 结构类型 |
+| --- | --- | --- | --- |
+| 1 | How to connect ECS services across VPCs so traffic moves to new tasks: nine paths measured during scaling and deployments | 4,406 | 对比实验型 |
+| 2 | Run an iperf2 server on a Lambda MicroVM, with Proxylity UDP Gateway | 5,490 | 完整教程型 |
+| 3 | Put Your MCP Servers Behind CloudFront and WAF Before Someone Else Finds Them | 4,901 | 安全实战型 |
+| 4 | Spark 4.3 on Amazon EMR: Custom Data Source and Auto CDC | 5,274 | 分阶段技术教程 |
+| 5 | 4D Geospatial Search with DynamoDB Vectors | 2,120 | 技术原型／概念验证 |
+| 6 | Streaming Amazon Bedrock tokens from a Kotlin Lambda as Server-Sent Events | 2,696 | 问题解决／技术探索 |
+| 7 | Building AWS Nitro Sandboxes with Terraform: Hardware-Isolated Containers on Amazon EKS Auto Mode | 4,901 | 基础设施实战型 |
+| 8 | What's Around This House? Querying OpenStreetMap with SQL on AWS | 4,404 | 业务场景教程 |
+| 9 | When a flood alert is issued, serve one small emergency page on every URL: CloudFront KeyValueStore, a template, and an AI agent kept off the critical path | 3,975 | 事件驱动解决方案 |
+| 10 | Lambda MicroVM Sandbox Test: Credentials, Fork Bombs, and Snapshot State | 2,228 | 安全测试／验证报告 |
+
+## 四、用架构图、实测截图和数据图表证明技术结论
+
+> 建议：每篇准备 **5–8 张高信息量图片**，包括 1 张总体架构图、2–4 张实测或验证截图、1–2 张结果图表。
+
+获奖文章共出现 62 次图片。**架构图 + 实测截图 + 数据图表**这三类技术证据图片合计出现 43 次，占全部图片约 69%。
+
+| 分类 | 独立图片数 | 主要用途 |
+|---|---:|---|
+| 实测界面、终端与结果证据 | 21 | 控制台、命令输出、查询结果、验证表格 |
+| 性能图表与数据可视化 | 11 | 延迟、流量、吞吐量、覆盖率及比较结果 |
+| 架构图与流程图 | 10 | 系统架构、数据流程、时序及组件关系 |
+| 作者头像 | 10 | 作者介绍与个人资料 |
+| 封面与概念插图 | 9 | 文章封面、主题说明及场景引导 |
+| **合计** | **61** | |
+
+## 五、难题角度切入，用多种实验角度产出独特发现
+
+> 建议： 从**同题多方案比较、安全边界实测、新功能深度落地、非传统用途创新、真实业务问题驱动**中选择一个窄题目，通过对照实验和失败测试得出可复现的技术结论。
+
+| # | 文章标题 | 选题角度 | 选题独特之处 |
+| --- | --- | --- | --- |
+| 1 | How to connect ECS services across VPCs so traffic moves to new tasks: nine paths measured during scaling and deployments | 架构方案横向评测 | 比较 9 条连接路径，并测试扩缩容、滚动部署和 HTTP keep-alive 对流量切换的影响 |
+| 2 | Run an iperf2 server on a Lambda MicroVM, with Proxylity UDP Gateway | 非常规技术实验 | 把“按需休眠的 MicroVM”变成网络测速服务器，重点研究状态、时间口径和测量正确性 |
+| 3 | Put Your MCP Servers Behind CloudFront and WAF Before Someone Else Finds Them | AI 基础设施安全攻防 | 不只部署，还实际运行 4 类攻击，说明边缘防护能拦什么、不能拦什么 |
+| 4 | Spark 4.3 on Amazon EMR: Custom Data Source and Auto CDC | 新功能端到端落地 | 使用 Formula 1 数据构建四层数据管道，重点是零 staging、REST API ingestion 和 CDK 部署 |
+| 5 | 4D Geospatial Search with DynamoDB Vectors | 旧能力的新用法 | 不把向量搜索用于文本，而用于包含时间维度的飞行轨迹和空间查询 |
+| 6 | Streaming Amazon Bedrock tokens from a Kotlin Lambda as Server-Sent Events | 语言和运行时集成难题 | 聚焦 Kotlin、Lambda、Server-Sent Events 与生成式 AI 流式响应的组合 |
+| 7 | Building AWS Nitro Sandboxes with Terraform: Hardware-Isolated Containers on Amazon EKS Auto Mode | 强隔离与机密计算 | 使用 Terraform 部署，在 MicroVM 内运行容器，并验证加密镜像只在通过 attestation 的环境中解密 |
+| 8 | What's Around This House? Querying OpenStreetMap with SQL on AWS | 把复杂数据变成分析师可用 SQL | 将约 1 GB 地图数据转换为 Parquet，让分析师直接回答“这间房附近有什么” |
+| 9 | When a flood alert is issued, serve one small emergency page on every URL: CloudFront KeyValueStore, a template, and an AI agent kept off the critical path | 灾难场景与韧性设计 | 以公共安全为故事背景，测量页面切换时间；AI Agent 被刻意移出关键路径 |
+| 10 | Lambda MicroVM Sandbox Test: Credentials, Fork Bombs, and Snapshot State | 红队式边界验证 | 以 root 执行凭证访问、fork bomb 和 snapshot-state 测试，直接验证安全边界 |
