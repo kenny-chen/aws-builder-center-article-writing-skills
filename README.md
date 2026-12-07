@@ -1,10 +1,19 @@
 ![AWS Community Builders](assets/banner.svg)
 
+## 核心结论
+1. 评分标准： 优先做好「*原创贡献、实测证据、可复现性*」。再补足技术深度、生产价值、失败取舍及成本安全。
+2. 写作结构： 按「*问题、构建、验证、结果、失败、限制、清理、结论*」组织完整证据链。
+3. 选题角度： 聚焦一个*窄而真实的技术难题*。通过方案对比、边界测试或异常实验产出新发现。
+4. 字数： 建议控制在 *4,000–5,500个英文单词*。删除重复说明，优先保留代码、测试和结果。
+5. 图片： 建议使用 *5–8张技术图片*。包括架构图、实测截图和数据图表，以直接支持核心结论。
+
+---
+
 ## 一、原创贡献、实测证据和可复现性决定文章得分
 
 > 建议：优先投入**原创贡献、实测证据和可复现性**，这三项合计占54%；再补充技术原理、生产价值、失败取舍、清晰结构及成本安全证据。
 
-| 标准 | 权重 | 实际判断重点 |
+| 评分标准 | 权重 | 判断重点 |
 | --- | --- | --- |
 | ① 原创技术贡献 | 20% | 解决少见问题；是否提出新架构、方法或发现 |
 | ② 实验与数据证据 | 18% | 有实测、基准、延迟数据、多轮实验或攻击测试 |
@@ -16,6 +25,8 @@
 | ⑧ 成本、安全与清理完整度 | 5% | 说明费用、安全风险、权限、资源清理和生产检查表 |
 
 评分公式：每项按 0–10分。总分 = Σ（单项分 ÷ 10 × 权重）
+
+---
 
 ## 二、高质量技术文章从难题出发，用实测证据得出明确结论
 
@@ -34,7 +45,28 @@
 11. Clean Up： 删除资源及避免继续收费
 12. Takeaway： 给出明确使用建议
 
-## 三、获奖文章多为四千至五千字，重点是实证深度
+---
+
+## 三、难题角度切入，用多种实验角度产出独特发现
+
+> 建议： 从**同题多方案比较、安全边界实测、新功能深度落地、非传统用途创新、真实业务问题驱动**中选择一个窄题目，通过对照实验和失败测试得出可复现的技术结论。
+
+| # | 文章标题 | 选题角度 | 选题独特之处 |
+| --- | --- | --- | --- |
+| 1 | How to connect ECS services across VPCs so traffic moves to new tasks: nine paths measured during scaling and deployments | 架构方案横向评测 | 比较 9 条连接路径，并测试扩缩容、滚动部署和 HTTP keep-alive 对流量切换的影响 |
+| 2 | Run an iperf2 server on a Lambda MicroVM, with Proxylity UDP Gateway | 非常规技术实验 | 把“按需休眠的 MicroVM”变成网络测速服务器，重点研究状态、时间口径和测量正确性 |
+| 3 | Put Your MCP Servers Behind CloudFront and WAF Before Someone Else Finds Them | AI 基础设施安全攻防 | 不只部署，还实际运行 4 类攻击，说明边缘防护能拦什么、不能拦什么 |
+| 4 | Spark 4.3 on Amazon EMR: Custom Data Source and Auto CDC | 新功能端到端落地 | 使用 Formula 1 数据构建四层数据管道，重点是零 staging、REST API ingestion 和 CDK 部署 |
+| 5 | 4D Geospatial Search with DynamoDB Vectors | 旧能力的新用法 | 不把向量搜索用于文本，而用于包含时间维度的飞行轨迹和空间查询 |
+| 6 | Streaming Amazon Bedrock tokens from a Kotlin Lambda as Server-Sent Events | 语言和运行时集成难题 | 聚焦 Kotlin、Lambda、Server-Sent Events 与生成式 AI 流式响应的组合 |
+| 7 | Building AWS Nitro Sandboxes with Terraform: Hardware-Isolated Containers on Amazon EKS Auto Mode | 强隔离与机密计算 | 使用 Terraform 部署，在 MicroVM 内运行容器，并验证加密镜像只在通过 attestation 的环境中解密 |
+| 8 | What's Around This House? Querying OpenStreetMap with SQL on AWS | 把复杂数据变成分析师可用 SQL | 将约 1 GB 地图数据转换为 Parquet，让分析师直接回答“这间房附近有什么” |
+| 9 | When a flood alert is issued, serve one small emergency page on every URL: CloudFront KeyValueStore, a template, and an AI agent kept off the critical path | 灾难场景与韧性设计 | 以公共安全为故事背景，测量页面切换时间；AI Agent 被刻意移出关键路径 |
+| 10 | Lambda MicroVM Sandbox Test: Credentials, Fork Bombs, and Snapshot State | 红队式边界验证 | 以 root 执行凭证访问、fork bomb 和 snapshot-state 测试，直接验证安全边界 |
+
+---
+
+## 四、获奖文章多为四千至五千字，重点是实证深度
 
 > 建议：每篇在 5,500 字。
 
@@ -53,7 +85,9 @@
 | 9 | When a flood alert is issued, serve one small emergency page on every URL: CloudFront KeyValueStore, a template, and an AI agent kept off the critical path | 3,975 | 事件驱动解决方案 |
 | 10 | Lambda MicroVM Sandbox Test: Credentials, Fork Bombs, and Snapshot State | 2,228 | 安全测试／验证报告 |
 
-## 四、用架构图、实测截图和数据图表证明技术结论
+---
+
+## 五、用架构图、实测截图和数据图表证明技术结论
 
 > 建议：每篇准备 **5–8 张高信息量图片**，包括 1 张总体架构图、2–4 张实测或验证截图、1–2 张结果图表。
 
@@ -67,20 +101,3 @@
 | 作者头像 | 10 | 作者介绍与个人资料 |
 | 封面与概念插图 | 9 | 文章封面、主题说明及场景引导 |
 | **合计** | **61** | |
-
-## 五、难题角度切入，用多种实验角度产出独特发现
-
-> 建议： 从**同题多方案比较、安全边界实测、新功能深度落地、非传统用途创新、真实业务问题驱动**中选择一个窄题目，通过对照实验和失败测试得出可复现的技术结论。
-
-| # | 文章标题 | 选题角度 | 选题独特之处 |
-| --- | --- | --- | --- |
-| 1 | How to connect ECS services across VPCs so traffic moves to new tasks: nine paths measured during scaling and deployments | 架构方案横向评测 | 比较 9 条连接路径，并测试扩缩容、滚动部署和 HTTP keep-alive 对流量切换的影响 |
-| 2 | Run an iperf2 server on a Lambda MicroVM, with Proxylity UDP Gateway | 非常规技术实验 | 把“按需休眠的 MicroVM”变成网络测速服务器，重点研究状态、时间口径和测量正确性 |
-| 3 | Put Your MCP Servers Behind CloudFront and WAF Before Someone Else Finds Them | AI 基础设施安全攻防 | 不只部署，还实际运行 4 类攻击，说明边缘防护能拦什么、不能拦什么 |
-| 4 | Spark 4.3 on Amazon EMR: Custom Data Source and Auto CDC | 新功能端到端落地 | 使用 Formula 1 数据构建四层数据管道，重点是零 staging、REST API ingestion 和 CDK 部署 |
-| 5 | 4D Geospatial Search with DynamoDB Vectors | 旧能力的新用法 | 不把向量搜索用于文本，而用于包含时间维度的飞行轨迹和空间查询 |
-| 6 | Streaming Amazon Bedrock tokens from a Kotlin Lambda as Server-Sent Events | 语言和运行时集成难题 | 聚焦 Kotlin、Lambda、Server-Sent Events 与生成式 AI 流式响应的组合 |
-| 7 | Building AWS Nitro Sandboxes with Terraform: Hardware-Isolated Containers on Amazon EKS Auto Mode | 强隔离与机密计算 | 使用 Terraform 部署，在 MicroVM 内运行容器，并验证加密镜像只在通过 attestation 的环境中解密 |
-| 8 | What's Around This House? Querying OpenStreetMap with SQL on AWS | 把复杂数据变成分析师可用 SQL | 将约 1 GB 地图数据转换为 Parquet，让分析师直接回答“这间房附近有什么” |
-| 9 | When a flood alert is issued, serve one small emergency page on every URL: CloudFront KeyValueStore, a template, and an AI agent kept off the critical path | 灾难场景与韧性设计 | 以公共安全为故事背景，测量页面切换时间；AI Agent 被刻意移出关键路径 |
-| 10 | Lambda MicroVM Sandbox Test: Credentials, Fork Bombs, and Snapshot State | 红队式边界验证 | 以 root 执行凭证访问、fork bomb 和 snapshot-state 测试，直接验证安全边界 |
