@@ -73,26 +73,27 @@
 
 ## 四、高质量技术文章多为四千至五千字，重点是实证深度
 
-> 建议：每篇正文约 5,500 个英文单词。Flesch-Kincaid 保持 Grade 8。平均句长不超过 20 个单词。每段 40–90 个单词，通常包含 2–4 句。主动语态达到 90%。每个核心结论都有数字、图表、日志和原始证据支持。
+> 建议：每篇正文约 5,500 个英文单词。Flesch-Kincaid 保持 Grade 8。平均句长不超过 10 个单词。每段 30 个单词，通常包含 3 句。主动语态达到 95%。每个核心结论都有数字、图表、日志和原始证据支持。
 
-| # | 文章标题 | 约字数 | 结构类型 |
-| --- | --- | --- | --- |
-| 1 | How to connect ECS services across VPCs so traffic moves to new tasks: nine paths measured during scaling and deployments | 4,406 | 对比实验型 |
-| 2 | Run an iperf2 server on a Lambda MicroVM, with Proxylity UDP Gateway | 5,490 | 完整教程型 |
-| 3 | Put Your MCP Servers Behind CloudFront and WAF Before Someone Else Finds Them | 4,901 | 安全实战型 |
-| 4 | Spark 4.3 on Amazon EMR: Custom Data Source and Auto CDC | 5,274 | 分阶段技术教程 |
-| 5 | 4D Geospatial Search with DynamoDB Vectors | 2,120 | 技术原型／概念验证 |
-| 6 | Streaming Amazon Bedrock tokens from a Kotlin Lambda as Server-Sent Events | 2,696 | 问题解决／技术探索 |
-| 7 | Building AWS Nitro Sandboxes with Terraform: Hardware-Isolated Containers on Amazon EKS Auto Mode | 4,901 | 基础设施实战型 |
-| 8 | What's Around This House? Querying OpenStreetMap with SQL on AWS | 4,404 | 业务场景教程 |
-| 9 | When a flood alert is issued, serve one small emergency page on every URL: CloudFront KeyValueStore, a template, and an AI agent kept off the critical path | 3,975 | 事件驱动解决方案 |
-| 10 | Lambda MicroVM Sandbox Test: Credentials, Fork Bombs, and Snapshot State | 2,228 | 安全测试／验证报告 |
+| # | 文章标题 | 约字数 | 结构类型 | Flesch-Kincaid Grade | 平均句长 | 平均段长 | 主动语态 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | How to connect ECS services across VPCs so traffic moves to new tasks: nine paths measured during scaling and deployments | 4,406 | 对比实验型 | 7.9 | 17.3 词 | 50.0 词 | 85.6% |
+| 2 | Run an iperf2 server on a Lambda MicroVM, with Proxylity UDP Gateway | 5,490 | 完整教程型 | 7.3 | 14.3 词 | 28.4 词 | 85.0% |
+| 3 | Put Your MCP Servers Behind CloudFront and WAF Before Someone Else Finds Them | 4,901 | 安全实战型 | 6.5 | 12.3 词 | 26.0 词 | 96.1% |
+| 4 | Spark 4.3 on Amazon EMR: Custom Data Source and Auto CDC | 5,274 | 分阶段技术教程 | 6.6 | 14.7 词 | 32.0 词 | 88.6% |
+| 5 | 4D Geospatial Search with DynamoDB Vectors | 2,120 | 技术原型／概念验证 | 7.5 | 13.2 词 | 28.2 词 | 87.3% |
+| 6 | Streaming Amazon Bedrock tokens from a Kotlin Lambda as Server-Sent Events | 2,696 | 问题解决／技术探索 | 10.0 | 17.0 词 | 36.2 词 | 86.3% |
+| 7 | Building AWS Nitro Sandboxes with Terraform: Hardware-Isolated Containers on Amazon EKS Auto Mode | 4,901 | 基础设施实战型 | 9.6 | 13.5 词 | 23.8 词 | 86.1% |
+| 8 | What's Around This House? Querying OpenStreetMap with SQL on AWS | 4,404 | 业务场景教程 | 11.0 | 18.3 词 | 30.1 词 | 90.5% |
+| 9 | When a flood alert is issued, serve one small emergency page on every URL: CloudFront KeyValueStore, a template, and an AI agent kept off the critical path | 3,975 | 事件驱动解决方案 | 7.7 | 14.9 词 | 27.1 词 | 85.2% |
+| 10 | Lambda MicroVM Sandbox Test: Credentials, Fork Bombs, and Snapshot State | 2,228 | 安全测试／验证报告 | 10.6 | 16.0 词 | 40.1 词 | 88.1% |
+| 平均 | 前十名文章 | | | 8.5 | 15.2 词 | 32.2 词 | 87.9% |
 
 ---
 
 ## 五、用架构图、实测截图和数据图表证明技术结论
 
-> 建议：每篇准备 **5–8 张高信息量图片**，包括 1 张总体架构图、2–4 张实测或验证截图、1–2 张结果图表。
+> 建议：每篇准备 **8 张高信息量图片**，包括 1 张总体架构图、4 张实测或验证截图、3 张结果图表。
 
 | 分类 | 独立图片数 | 主要用途 |
 |---|---:|---|
