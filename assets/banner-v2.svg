@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="600" viewBox="0 0 1800 600" role="img" aria-labelledby="title desc">
+  <title id="title">AWS Community Builders</title>
+  <desc id="desc">Black editorial banner. Large white type reads community builders, with an AWS orange accent and a short field-guide line.</desc>
+  <rect width="1800" height="600" fill="#000000"/>
+
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="72" y="68" font-size="22" font-weight="700" letter-spacing="6.4" fill="#FF9900">AWS COMMUNITY</text>
+    <text x="1728" y="68" font-size="22" font-weight="500" letter-spacing="5.2" fill="#8E8E8E" text-anchor="end">ARTICLE WRITING</text>
+  </g>
+
+  <line x1="72" y1="100" x2="1728" y2="100" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+
+  <text x="1210" y="456" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="280" font-weight="700" fill="#FFFFFF" fill-opacity="0.06">02</text>
+
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#F4F1EA">
+    <text x="72" y="292" font-size="112" font-weight="400" letter-spacing="-1.5">community</text>
+    <text x="72" y="456" font-size="184" font-weight="700" letter-spacing="-5.5" fill="#FFFFFF">builders</text>
+  </g>
+
+  <rect x="72" y="476" width="72" height="6" fill="#FF9900"/>
+
+  <line x1="72" y1="524" x2="1728" y2="524" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" letter-spacing="3.6" fill="#C8C8C8">
+    <text x="72" y="568">ORIGINAL</text>
+    <text x="292" y="566" font-size="24" letter-spacing="0" fill="#FF9900">&#183;</text>
+    <text x="328" y="568">MEASURED</text>
+    <text x="582" y="566" font-size="24" letter-spacing="0" fill="#FF9900">&#183;</text>
+    <text x="618" y="568">REPRODUCIBLE</text>
+    <text x="1728" y="568" text-anchor="end" letter-spacing="4.2" fill="#8E8E8E">FIELD GUIDE</text>
+  </g>
+</svg>
