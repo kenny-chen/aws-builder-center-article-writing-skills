@@ -8,9 +8,11 @@
 
 3. 选题角度： 聚焦一个「*窄而真实的技术难题*」。通过方案对比、边界测试或异常实验产出新发现。
 
-4. 字数与文风： 每篇正文约 5,500 个英文单词，达到Flesch-Kincaid Grade 8；平均每句不超过 10 个单词，每段约 30 个单词，主动语态达到 95 %以上。
+4. 字数与文风： 每篇正文约 5,500 个英文单词，达到 Flesch-Kincaid Grade 8；平均每句不超过 10 个单词，每段约 30 个单词，主动语态达到 95 %以上。
 
 5. 图片： 每篇准备 8 张高信息量技术图片，包括 1 张架构图、4 张实测或验证截图及 3 张结果图表。
+
+6. 技术深度：每篇使用 5–12种AWS服务和 5–15种其他技术，集中讲透 2–4 个核心服务。
 
 [AWS Community Builders Speed Run 2 Winners](https://builder.aws.com/content/3Mc0aUdLmACiQSYCYfRCBaxkm4Y/aws-community-builders-speed-run-2-winners)
 
@@ -108,3 +110,22 @@
 | 作者头像 | 10 | 作者介绍与个人资料 |
 | 封面与概念插图 | 9 | 文章封面、主题说明及场景引导 |
 | **合计** | **61** | |
+
+---
+
+## 六、高质量技术文章以云服务与技术术语体现专业深度
+
+> 建议：每篇使用 5–12 种AWS服务和 5–15 种其他技术，集中讲透 2–4 个核心服务；所有技术名词都必须参与架构、实验或结果验证，避免无关术语堆砌。
+
+| # | AWS 服务：次数 / 种类 | 其他技术：次数 / 种类 | 所有 AWS 服务 | 所有其他技术 |
+|---|---:|---:|---|---|
+| 1 | 183 / 13 | 42 / 5 | Elastic Load Balancing 36；Amazon VPC 33；Amazon ECS 30；ECS Service Connect 24；AWS Cloud Map 20；Amazon VPC Lattice 17；AWS PrivateLink 13；Amazon Route 53 3；Amazon EC2 2；AWS App Mesh 2；Amazon EKS 1；AWS Fargate 1；AWS Network Firewall 1 | HTTP 23；DNS 12；TCP 4；GitHub 2；TLS 1 |
+| 2 | 37 / 7 | 175 / 12 | AWS Lambda 28；AWS CloudFormation 3；Amazon VPC 2；Amazon EC2 1；AWS IAM 1；Amazon CloudWatch 1；AWS CLI 1 | MicroVM 62；iperf2 45；UDP 24；Proxylity 14；HTTP 11；Linux 5；JSON 5；Bash 4；TCP 2；Python 1；GitHub 1；curl 1 |
+| 3 | 175 / 11 | 163 / 17 | Amazon CloudFront 46；AWS WAF 45；AWS AgentCore 39；AWS CDK 14；Elastic Load Balancing 9；Amazon Bedrock 8；Amazon S3 5；Amazon VPC 3；AWS Lambda 2；AWS IAM 2；Amazon CloudWatch 2 | MCP 67；HTTP 30；JSON 23；Python 11；OAuth 6；SQL 5；curl 4；JWT 3；TLS 3；DNS 2；OpenAPI 2；GitHub 1；YAML 1；Docker 1；REST API 1；Bash 1；Git 1 |
+| 4 | 112 / 11 | 196 / 15 | Amazon EMR 41；Amazon S3 18；AWS Glue 17；Amazon VPC 9；Amazon Athena 6；AWS IAM 6；Amazon ECR 5；AWS CDK 5；Amazon CloudWatch 2；AWS Lambda 2；Amazon EC2 1 | Apache Spark 119；Python 18；CDC 16；Apache Iceberg 16；SQL 6；JSON 4；Parquet 3；Docker 3；GitHub 2；Jupyter 2；PyArrow 2；Delta Lake 1；YAML 1；Git 1；HTTP 1 |
+| 5 | 44 / 7 | 13 / 7 | Amazon DynamoDB 27；AWS CDK 9；AWS Lambda 4；Amazon API Gateway 1；AWS IAM 1；Amazon CloudWatch 1；Amazon S3 1 | HTTP 3；GitHub 2；Vector Search 2；curl 2；Git 2；PostgreSQL 1；React 1 |
+| 6 | 73 / 5 | 66 / 7 | AWS Lambda 46；Amazon API Gateway 13；Amazon Bedrock 11；Amazon S3 2；AWS IAM 1 | Server-Sent Events 21；Java 18；HTTP 13；Kotlin 7；GitHub 3；curl 3；JSON 1 |
+| 7 | 166 / 13 | 113 / 14 | Amazon EKS 58；AWS KMS 52；AWS IAM 26；Amazon VPC 9；Amazon ECR 7；Amazon S3 4；Amazon CloudWatch 3；Amazon EC2 2；AWS Lambda 1；AWS CloudFormation 1；AWS CLI 1；AWS Systems Manager 1；AWS Secrets Manager 1 | Terraform 57；YAML 18；Kubernetes 16；HTTP 6；MicroVM 3；GitHub 3；Docker 2；JSON 2；Linux 1；Python 1；Bash 1；TLS 1；Git 1；curl 1 |
+| 8 | 146 / 15 | 145 / 12 | Amazon S3 34；Amazon Athena 28；AWS Fargate 24；Amazon ECR 18；Amazon VPC 9；Amazon EC2 7；Amazon EventBridge 7；AWS Glue 6；AWS Lambda 3；Amazon CloudWatch 3；AWS IAM 2；AWS Step Functions 1；Amazon SNS 1；Amazon SQS 1；Amazon Route 53 1 | OpenStreetMap 48；Parquet 28；SQL 23；JSON 20；Terraform 9；Docker 4；Python 3；GeoParquet 3；GeoJSON 2；HTTP 2；GitHub 2；curl 1 |
+| 9 | 118 / 14 | 29 / 7 | Amazon CloudFront 22；AWS AgentCore 20；CloudFront KeyValueStore 18；AWS Lambda 17；Amazon Bedrock 11；Amazon S3 9；Amazon EventBridge 7；AWS CDK 6；Amazon API Gateway 2；Amazon CloudWatch 2；AWS IAM 1；Amazon Route 53 1；AWS WAF 1；Amazon SNS 1 | Python 16；JSON 6；HTTP 2；Git 2；GitHub 1；curl 1；REST API 1 |
+| 10 | 31 / 6 | 44 / 4 | AWS Lambda 13；Amazon S3 7；AWS IAM 5；Amazon EC2 4；Amazon ECS 1；Amazon CloudWatch 1 | MicroVM 32；HTTP 6；Python 3；Firecrac |
