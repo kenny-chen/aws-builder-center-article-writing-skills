@@ -129,3 +129,4 @@
 | 8 | 146 / 15 | 145 / 12 | Amazon S3 34；Amazon Athena 28；AWS Fargate 24；Amazon ECR 18；Amazon VPC 9；Amazon EC2 7；Amazon EventBridge 7；AWS Glue 6；AWS Lambda 3；Amazon CloudWatch 3；AWS IAM 2；AWS Step Functions 1；Amazon SNS 1；Amazon SQS 1；Amazon Route 53 1 | OpenStreetMap 48；Parquet 28；SQL 23；JSON 20；Terraform 9；Docker 4；Python 3；GeoParquet 3；GeoJSON 2；HTTP 2；GitHub 2；curl 1 |
 | 9 | 118 / 14 | 29 / 7 | Amazon CloudFront 22；AWS AgentCore 20；CloudFront KeyValueStore 18；AWS Lambda 17；Amazon Bedrock 11；Amazon S3 9；Amazon EventBridge 7；AWS CDK 6；Amazon API Gateway 2；Amazon CloudWatch 2；AWS IAM 1；Amazon Route 53 1；AWS WAF 1；Amazon SNS 1 | Python 16；JSON 6；HTTP 2；Git 2；GitHub 1；curl 1；REST API 1 |
 | 10 | 31 / 6 | 44 / 4 | AWS Lambda 13；Amazon S3 7；AWS IAM 5；Amazon EC2 4；Amazon ECS 1；Amazon CloudWatch 1 | MicroVM 32；HTTP 6；Python 3；Firecrac |
+| 平均 | 108.5 / 10.2 | 98.6 / 10.0 | | |
