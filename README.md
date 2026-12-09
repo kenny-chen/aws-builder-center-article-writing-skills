@@ -82,6 +82,8 @@
 
 > 建议：每篇正文约 5,500 个英文单词。Flesch-Kincaid 保持 Grade 8。平均句长不超过 10 个单词。每段 30 个单词，通常包含 3 句。主动语态达到 95%。每个核心结论都有数字、图表、日志和原始证据支持。
 
+![平均句长（左，上限 10 词）与平均段长（右，目标 30 词）](assets/sentence-paragraph-length.svg)
+
 | # | 文章标题 | 约字数 | 结构类型 | Flesch-Kincaid Grade | 平均句长 | 平均段长 | 主动语态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | How to connect ECS services across VPCs so traffic moves to new tasks: nine paths measured during scaling and deployments | 4,406 | 对比实验型 | 7.9 | 17.3 词 | 50.0 词 | 85.6% |
@@ -116,6 +118,8 @@
 ## 六、高质量技术文章以云服务与技术术语体现专业深度
 
 > 建议：每篇使用 5–12 种AWS服务和 5–15 种其他技术，集中讲透 2–4 个核心服务；所有技术名词都必须参与架构、实验或结果验证，避免无关术语堆砌。
+
+![AWS 服务次数（左，平均 108.5）与种类（右，平均 10.2）](assets/aws-service-count-kind.svg)
 
 | # | AWS 服务：次数 / 种类 | 其他技术：次数 / 种类 | 所有 AWS 服务 | 所有其他技术 |
 |---|---:|---:|---|---|
