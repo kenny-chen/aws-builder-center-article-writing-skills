@@ -1,0 +1,4 @@
+count 1               0 ticks  
+count 100             0 ticks  
+count 400           200 ticks  ########################################
+count 500             0 ticks  

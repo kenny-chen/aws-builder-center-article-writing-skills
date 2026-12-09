@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Local build transcript</title>
+  <desc id="desc">Build transcript: template census, pass 2 p99, and the matrix command.</desc>
+  <rect width="1200" height="540" fill="#101418"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="2.4" fill="#ff9900">BUILD EVIDENCE  ·  LOCAL PROCESS  ·  NOT A CONSOLE SHOT</text>
+    <text x="36" y="74" font-size="26" font-weight="700" fill="#f4f1ea">24 resource types. Pass 2 p99. 20 unit tests.</text>
+    <line x1="36" y1="92" x2="1164" y2="92" stroke="#343d4a" stroke-width="1"/>
+    <rect x="36" y="116" width="1128" height="250" rx="8" fill="#1b212b"/>
+    <text x="56" y="160" font-size="18" font-family="Consolas, Courier New, monospace" fill="#f4f1ea">template resources 29 types 24</text>
+    <text x="56" y="198" font-size="18" font-family="Consolas, Courier New, monospace" fill="#f4f1ea">pass 2 tcp_p99=229200 batch_p99=24066100 http_p99=449800</text>
+    <text x="56" y="236" font-size="18" font-family="Consolas, Courier New, monospace" fill="#f4f1ea">batch 400 flush False missing 200</text>
+    <text x="56" y="274" font-size="18" font-family="Consolas, Courier New, monospace" fill="#f4f1ea">batch 500 flush False missing 0</text>
+    <text x="56" y="312" font-size="18" font-family="Consolas, Courier New, monospace" fill="#9ccc7a">Ran 20 tests  OK</text>
+    <text x="36" y="410" font-size="16" fill="#f4f1ea">Commands: python -m wide_fanout.matrix then python -m wide_fanout.replay</text>
+    <text x="36" y="442" font-size="15" fill="#a7b0ba">The tests lock the 499 loss, the tail of 200, the 401, and the closed template.</text>
+    <text x="36" y="474" font-size="15" fill="#a7b0ba">Fees file: measured 0.000000 USD. Idle hour list price 0.226548 USD. No stack id exists.</text>
+    <text x="36" y="510" font-size="15" fill="#a7b0ba">An AWS console shot of a live stack is not in this figure.</text>
+  </g>
+</svg>

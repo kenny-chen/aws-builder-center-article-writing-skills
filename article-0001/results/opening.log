@@ -1,0 +1,2 @@
+path=batch_drop ticks=5000 batch=400 workers=8 delivered_per_worker=4800 missing_per_worker=200 last_seq=4799
+path=cap_500 ticks=5000 batch=500 workers=8 delivered_per_worker=5000 missing_per_worker=0 last_seq=4999

@@ -1,0 +1,138 @@
+{
+  "workers": 8,
+  "aws_api_calls": 0,
+  "law": "flush off loses ticks % count; flush on loses 0",
+  "rows": [
+    {
+      "ticks": 4999,
+      "batch": 500,
+      "flush": false,
+      "workers": 8,
+      "missing_per_worker": 499,
+      "delivered_per_worker": 4500,
+      "last_seq": 4499,
+      "dupes": 0,
+      "decisions": 4500,
+      "first_skipped": 4500,
+      "alarm": "ALARM"
+    },
+    {
+      "ticks": 5000,
+      "batch": 500,
+      "flush": false,
+      "workers": 8,
+      "missing_per_worker": 0,
+      "delivered_per_worker": 5000,
+      "last_seq": 4999,
+      "dupes": 0,
+      "decisions": 5000,
+      "first_skipped": null,
+      "alarm": "OK"
+    },
+    {
+      "ticks": 4800,
+      "batch": 400,
+      "flush": false,
+      "workers": 8,
+      "missing_per_worker": 0,
+      "delivered_per_worker": 4800,
+      "last_seq": 4799,
+      "dupes": 0,
+      "decisions": 4800,
+      "first_skipped": null,
+      "alarm": "OK"
+    },
+    {
+      "ticks": 5000,
+      "batch": 400,
+      "flush": false,
+      "workers": 8,
+      "missing_per_worker": 200,
+      "delivered_per_worker": 4800,
+      "last_seq": 4799,
+      "dupes": 0,
+      "decisions": 4800,
+      "first_skipped": 4800,
+      "alarm": "ALARM"
+    },
+    {
+      "ticks": 4999,
+      "batch": 500,
+      "flush": true,
+      "workers": 8,
+      "missing_per_worker": 0,
+      "delivered_per_worker": 4999,
+      "last_seq": 4998,
+      "dupes": 0,
+      "decisions": 4999,
+      "first_skipped": null,
+      "alarm": "OK"
+    },
+    {
+      "ticks": 5000,
+      "batch": 400,
+      "flush": true,
+      "workers": 8,
+      "missing_per_worker": 0,
+      "delivered_per_worker": 5000,
+      "last_seq": 4999,
+      "dupes": 0,
+      "decisions": 5000,
+      "first_skipped": null,
+      "alarm": "OK"
+    },
+    {
+      "ticks": 5001,
+      "batch": 500,
+      "flush": false,
+      "workers": 8,
+      "missing_per_worker": 1,
+      "delivered_per_worker": 5000,
+      "last_seq": 4999,
+      "dupes": 0,
+      "decisions": 5000,
+      "first_skipped": 5000,
+      "alarm": "ALARM"
+    },
+    {
+      "ticks": 400,
+      "batch": 349,
+      "flush": false,
+      "workers": 8,
+      "missing_per_worker": 51,
+      "delivered_per_worker": 349,
+      "last_seq": 348,
+      "dupes": 0,
+      "decisions": 349,
+      "first_skipped": 349,
+      "alarm": "ALARM"
+    },
+    {
+      "ticks": 400,
+      "batch": 349,
+      "flush": true,
+      "workers": 8,
+      "missing_per_worker": 0,
+      "delivered_per_worker": 400,
+      "last_seq": 399,
+      "dupes": 0,
+      "decisions": 400,
+      "first_skipped": null,
+      "alarm": "OK"
+    }
+  ],
+  "template": {
+    "resources": 29,
+    "types": 24,
+    "checklist": 21
+  },
+  "locks": [
+    "499 of 4999",
+    "0 of 4800",
+    "200 of 5000",
+    "51 of 400",
+    "python -m wide_fanout.matrix",
+    "29 resources",
+    "24 resource types"
+  ]
+}

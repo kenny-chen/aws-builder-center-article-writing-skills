@@ -1,0 +1,329 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Wide fan-out shapes for a high-frequency lab.
+  This file was not deployed. The measured run used local sockets only.
+
+Parameters:
+  ImageId:
+    Type: AWS::EC2::Image::Id
+    Description: Amazon Linux AMI chosen by the reader. This lab does not pick an AMI id.
+  InstanceType:
+    Type: String
+    Default: c7i.xlarge
+
+Resources:
+  TickVpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.30.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+
+  TickSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref TickVpc
+      CidrBlock: 10.30.1.0/24
+      MapPublicIpOnLaunch: false
+      AvailabilityZone: !Select [0, !GetAZs ""]
+
+  TickSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref TickVpc
+      CidrBlock: 10.30.2.0/24
+      MapPublicIpOnLaunch: false
+      AvailabilityZone: !Select [1, !GetAZs ""]
+
+  TickSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: TCP 9000 from the VPC only. No path to a public venue.
+      VpcId: !Ref TickVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 9000
+          ToPort: 9000
+          CidrIp: 10.30.0.0/16
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.30.0.0/16
+
+  TickEndpointSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTPS from the VPC to the logs endpoint only.
+      VpcId: !Ref TickVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.30.0.0/16
+      SecurityGroupEgress: []
+
+  TickRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref TickVpc
+
+  TickAssocA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref TickSubnetA
+      RouteTableId: !Ref TickRouteTable
+
+  TickAssocB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref TickSubnetB
+      RouteTableId: !Ref TickRouteTable
+
+  TickS3Endpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref TickVpc
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.s3
+      VpcEndpointType: Gateway
+      RouteTableIds:
+        - !Ref TickRouteTable
+
+  TickLogsEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref TickVpc
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.logs
+      VpcEndpointType: Interface
+      PrivateDnsEnabled: true
+      SubnetIds:
+        - !Ref TickSubnetA
+      SecurityGroupIds:
+        - !Ref TickEndpointSg
+
+  TickPlacement:
+    Type: AWS::EC2::PlacementGroup
+    Properties:
+      Strategy: cluster
+
+  TickBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  TickLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/ec2/wide-fanout
+      RetentionInDays: 7
+
+  TickRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: capture-and-logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                Resource: !Sub ${TickBucket.Arn}/results/*
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt TickLogs.Arn
+
+  TickProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref TickRole
+
+  TickInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref TickProfile
+      SubnetId: !Ref TickSubnetA
+      SecurityGroupIds:
+        - !Ref TickSg
+      PlacementGroupName: !Ref TickPlacement
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp3
+            DeleteOnTermination: true
+
+  TickTarget:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref TickVpc
+      Protocol: TCP
+      Port: 9000
+      TargetType: instance
+      Targets:
+        - Id: !Ref TickInstance
+          Port: 9000
+
+  TickNlb:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: network
+      Scheme: internal
+      Subnets:
+        - !Ref TickSubnetA
+        - !Ref TickSubnetB
+
+  TickListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref TickNlb
+      Protocol: TCP
+      Port: 9000
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref TickTarget
+
+  TickStream:
+    Type: AWS::Kinesis::Stream
+    Properties:
+      ShardCount: 1
+      RetentionPeriodHours: 24
+
+  TickFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: function-logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt TickLogs.Arn
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Ref TickSecret
+
+  TickSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      GenerateSecretString:
+        PasswordLength: 32
+        ExcludePunctuation: true
+
+  TickFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt TickFunctionRole.Arn
+      Timeout: 3
+      MemorySize: 256
+      Environment:
+        Variables:
+          HMAC_SECRET_ID: !Ref TickSecret
+      Code:
+        ZipFile: |
+          def handler(event, context):
+              import hashlib
+              import hmac
+              import os
+              import boto3
+              headers = {str(k).lower(): v for k, v in (event.get("headers") or {}).items()}
+              signature = headers.get("x-lab-sig") or ""
+              body = event.get("body") or ""
+              key = boto3.client("secretsmanager").get_secret_value(
+                  SecretId=os.environ["HMAC_SECRET_ID"]
+              )["SecretString"]
+              digest = hmac.new(key.encode(), body.encode(), hashlib.sha256).hexdigest()
+              if not signature or not hmac.compare_digest(digest, signature):
+                  return {"statusCode": 401, "body": ""}
+              return {"statusCode": 204, "body": ""}
+
+  TickApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: wide-fanout-ticks
+      ProtocolType: HTTP
+
+  TickIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref TickApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt TickFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  TickRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref TickApi
+      RouteKey: POST /ticks
+      AuthorizationType: AWS_IAM
+      Target: !Join ["/", ["integrations", !Ref TickIntegration]]
+
+  TickPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref TickFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${TickApi}/*
+
+  TickStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref TickApi
+      StageName: lab
+      AutoDeploy: true
+
+  TickAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: wide-fanout-missing-ticks
+      Namespace: WideFanout
+      MetricName: MissingTicks
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  LoadBalancerArn:
+    Value: !Ref TickNlb
+  StreamName:
+    Value: !Ref TickStream
+  BucketName:
+    Value: !Ref TickBucket

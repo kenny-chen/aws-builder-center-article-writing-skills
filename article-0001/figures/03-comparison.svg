@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Missing ticks by book and count</title>
+  <desc id="desc">Flush off loses 499 of 4999 at count 500, 0 of 4800 at count 400, and 200 of 5000 at count 400.</desc>
+  <rect width="1200" height="560" fill="#101418"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="2.4" fill="#ff9900">COMPARISON  ·  FLUSH OFF  ·  8 WORKERS  ·  GRID</text>
+    <text x="36" y="74" font-size="26" font-weight="700" fill="#f4f1ea">The 500 cap loses 499 when the book is 4999.</text>
+    <line x1="36" y1="92" x2="1164" y2="92" stroke="#343d4a" stroke-width="1"/>
+    <text x="36" y="150" font-size="16" fill="#f4f1ea">4999 at 500</text>
+    <rect x="220" y="132" width="700" height="22" rx="3" fill="#e07a5f"/>
+    <text x="940" y="150" font-size="15" fill="#f4f1ea">499 missing. Last seq 4499.</text>
+    <text x="36" y="214" font-size="16" fill="#f4f1ea">5000 at 500</text>
+    <rect x="220" y="196" width="8" height="22" rx="3" fill="#9ccc7a"/>
+    <text x="244" y="214" font-size="15" fill="#f4f1ea">0 missing. 5000 divides 500.</text>
+    <text x="36" y="278" font-size="16" fill="#f4f1ea">4800 at 400</text>
+    <rect x="220" y="260" width="8" height="22" rx="3" fill="#9ccc7a"/>
+    <text x="244" y="278" font-size="15" fill="#f4f1ea">0 missing. 4800 divides 400.</text>
+    <text x="36" y="342" font-size="16" fill="#f4f1ea">5000 at 400</text>
+    <rect x="220" y="324" width="280" height="22" rx="3" fill="#e07a5f"/>
+    <text x="520" y="342" font-size="15" fill="#f4f1ea">200 missing. Last seq 4799.</text>
+    <text x="36" y="430" font-size="15" fill="#a7b0ba">Bars are missing ticks. The cap row is the long bar. The under-cap row on 4800 is empty.</text>
+    <text x="36" y="462" font-size="15" fill="#a7b0ba">Flush on book 4999 lost 0. The wide count 349 lost 51 of 400.</text>
+    <text x="36" y="494" font-size="15" fill="#a7b0ba">Pass 2 TCP p99 is 229200 ns and lost 0. Source: results/matrix.json.</text>
+    <text x="36" y="530" font-size="15" fill="#ff9900">Main risk: flush off when the count does not divide the book.</text>
+  </g>
+</svg>

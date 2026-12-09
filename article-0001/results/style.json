@@ -1,0 +1,95 @@
+{
+  "title": "Local Kinesis count 500 lost 499 of 4999 with flush off, and count 400 lost 0 of 4800",
+  "title_words": 18,
+  "sections": {
+    "Opening": {
+      "prose_words": 380,
+      "budget": 350,
+      "gap": 30,
+      "paragraphs": 12,
+      "code_words": 64
+    },
+    "Quick conclusion": {
+      "prose_words": 198,
+      "budget": 200,
+      "gap": -2,
+      "paragraphs": 6,
+      "code_words": 31
+    },
+    "What You Will Build": {
+      "prose_words": 299,
+      "budget": 300,
+      "gap": -1,
+      "paragraphs": 9,
+      "code_words": 167
+    },
+    "Design choices": {
+      "prose_words": 568,
+      "budget": 500,
+      "gap": 68,
+      "paragraphs": 17,
+      "code_words": 146
+    },
+    "Implementation": {
+      "prose_words": 1515,
+      "budget": 1400,
+      "gap": 115,
+      "paragraphs": 48,
+      "code_words": 269
+    },
+    "Validation method": {
+      "prose_words": 614,
+      "budget": 600,
+      "gap": 14,
+      "paragraphs": 19,
+      "code_words": 151
+    },
+    "Measured results": {
+      "prose_words": 756,
+      "budget": 750,
+      "gap": 6,
+      "paragraphs": 21,
+      "code_words": 79
+    },
+    "Failures and fixes": {
+      "prose_words": 372,
+      "budget": 350,
+      "gap": 22,
+      "paragraphs": 10,
+      "code_words": 224
+    },
+    "Limits": {
+      "prose_words": 276,
+      "budget": 250,
+      "gap": 26,
+      "paragraphs": 8,
+      "code_words": 134
+    },
+    "Clean up": {
+      "prose_words": 167,
+      "budget": 150,
+      "gap": 17,
+      "paragraphs": 5,
+      "code_words": 202
+    },
+    "Takeaway": {
+      "prose_words": 168,
+      "budget": 150,
+      "gap": 18,
+      "paragraphs": 5,
+      "code_words": 121
+    }
+  },
+  "syllable_method": "cmu-dict-plus-acronyms-plus-pyphen",
+  "body_prose_words": 5313,
+  "sentences": 557,
+  "paragraphs": 160,
+  "avg_sentence_words": 9.65,
+  "avg_paragraph_words": 33.21,
+  "passive_sentences": 0,
+  "active_share": 1.0,
+  "passive_examples": [],
+  "syllables": 9141,
+  "syllables_per_word": 1.72,
+  "flesch_kincaid_grade": 8.43
+}

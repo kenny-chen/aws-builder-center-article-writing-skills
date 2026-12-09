@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">One worker versus eight</title>
+  <desc id="desc">p99 for TCP and the flush batch at 1 worker and at 8 workers.</desc>
+  <rect width="1200" height="520" fill="#101418"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="2.4" fill="#ff9900">SECOND RESULT  ·  SAME 5000 TICKS  ·  WIDTH</text>
+    <text x="36" y="74" font-size="26" font-weight="700" fill="#f4f1ea">Eight workers raise p99. One worker is the shorter wait.</text>
+    <line x1="36" y1="92" x2="1164" y2="92" stroke="#343d4a" stroke-width="1"/>
+    <rect x="36" y="120" width="548" height="280" rx="8" fill="#1b212b"/>
+    <text x="56" y="160" font-size="16" font-weight="700" fill="#7dcec8">TCP</text>
+    <text x="56" y="210" font-size="15" fill="#a7b0ba">1 worker p99</text>
+    <text x="56" y="246" font-size="28" font-weight="700" fill="#9ccc7a">54500 ns</text>
+    <text x="56" y="300" font-size="15" fill="#a7b0ba">8 workers, pass 2 p99</text>
+    <text x="56" y="336" font-size="28" font-weight="700" fill="#f4f1ea">229200 ns</text>
+    <rect x="616" y="120" width="548" height="280" rx="8" fill="#1b212b"/>
+    <text x="636" y="160" font-size="16" font-weight="700" fill="#ff9900">Batch 400, flush on</text>
+    <text x="636" y="210" font-size="15" fill="#a7b0ba">1 worker p99</text>
+    <text x="636" y="246" font-size="28" font-weight="700" fill="#f4f1ea">4389200 ns</text>
+    <text x="636" y="300" font-size="15" fill="#a7b0ba">8 workers, pass 2 p99</text>
+    <text x="636" y="336" font-size="28" font-weight="700" fill="#ff9900">24066100 ns</text>
+    <text x="36" y="440" font-size="15" fill="#a7b0ba">TCP eight-worker p99 is 320.6 percent above the one-worker p99. Batch eight-worker p99 is 448.3 percent above its one-worker p99.</text>
+    <text x="36" y="472" font-size="15" fill="#a7b0ba">The one-worker calls ran after pass 2. They are the same book on this host, not the same loop.</text>
+    <text x="36" y="504" font-size="15" fill="#ff9900">Width is a real share of residence. It does not explain the 200 missing ticks.</text>
+  </g>
+</svg>

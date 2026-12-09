@@ -1,0 +1,67 @@
+{
+  "burst": {
+    "loop_ns": 26746600,
+    "ticks": 5000,
+    "record_bytes": 30,
+    "record_budget": 26,
+    "byte_budget": 26746,
+    "byte_slots": 891,
+    "accepted": 26,
+    "rejected": 4974,
+    "binds": "record-rate"
+  },
+  "wide": {
+    "each_bytes": 30004,
+    "per_request": 349,
+    "full_requests": 1,
+    "tail": 51,
+    "missing_if_flush_off": 51,
+    "bytes_at_500": 15002000,
+    "over_api_at_500": true
+  },
+  "small_request": {
+    "each_bytes": 34,
+    "per_request": 500,
+    "full_requests": 10,
+    "tail": 0,
+    "missing_if_flush_off": 0,
+    "bytes_at_500": 17000,
+    "over_api_at_500": false
+  },
+  "pace": {
+    "name": "shard_pace",
+    "ticks": 5000,
+    "records_per_s": 1000,
+    "min_ns": 1700,
+    "p50_ns": 2499071300,
+    "p90_ns": 4499048900,
+    "p99_ns": 4949483300,
+    "max_ns": 4999494700,
+    "sample_count": 5000
+  },
+  "nagle_5000": {
+    "name": "tcp_nagle_5000",
+    "min_ns": 116200,
+    "p50_ns": 144500,
+    "p90_ns": 169000,
+    "p99_ns": 242600,
+    "max_ns": 1908400,
+    "sample_count": 5000,
+    "missing_per_worker": 0,
+    "delivered_per_worker": 5000,
+    "change_pct_vs_tcp_p99": 5.8
+  },
+  "root": {
+    "gb": 8,
+    "volume_type": "gp3",
+    "usd_per_gb_month": "0.080000",
+    "month_usd": "0.640000",
+    "hour_usd": "0.000877"
+  },
+  "shards_for_drain": {
+    "shards": 187,
+    "hour_usd": "2.805000",
+    "one_shard_hour_usd": "0.015000"
+  },
+  "aws_api_calls": 0
+}

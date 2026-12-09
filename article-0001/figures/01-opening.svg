@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Count 500 drops 499 of 4999</title>
+  <desc id="desc">Flush off at count 500 loses 499 of 4999. Flush off at count 400 loses 0 of 4800.</desc>
+  <rect width="1200" height="520" fill="#101418"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="2.4" fill="#ff9900">OPENING EVIDENCE  ·  FLUSH OFF  ·  8 WORKERS  ·  0 AWS API CALLS</text>
+    <text x="36" y="74" font-size="26" font-weight="700" fill="#f4f1ea">Count 500 drops 499 of 4999. Count 400 drops 0 of 4800.</text>
+    <line x1="36" y1="92" x2="1164" y2="92" stroke="#343d4a" stroke-width="1"/>
+    <rect x="36" y="116" width="1128" height="64" rx="8" fill="#1b212b" stroke="#e07a5f"/>
+    <text x="52" y="154" font-size="15" font-family="Consolas, Courier New, monospace" fill="#f4f1ea">book=4999 batch=500 missing=499 last_seq=4499 alarm=ALARM</text>
+    <rect x="36" y="196" width="1128" height="64" rx="8" fill="#1b212b" stroke="#9ccc7a"/>
+    <text x="52" y="234" font-size="15" font-family="Consolas, Courier New, monospace" fill="#f4f1ea">book=4800 batch=400 missing=0 last_seq=4799 alarm=OK</text>
+    <rect x="36" y="286" width="360" height="150" rx="8" fill="#1b212b"/>
+    <text x="56" y="348" font-size="32" font-weight="700" fill="#e07a5f">499</text>
+    <text x="56" y="384" font-size="16" fill="#f4f1ea">Missing at the 500 cap</text>
+    <rect x="416" y="286" width="360" height="150" rx="8" fill="#1b212b"/>
+    <text x="436" y="348" font-size="32" font-weight="700" fill="#9ccc7a">0</text>
+    <text x="436" y="384" font-size="16" fill="#f4f1ea">Missing under the cap</text>
+    <rect x="796" y="286" width="368" height="150" rx="8" fill="#1b212b"/>
+    <text x="816" y="348" font-size="32" font-weight="700" fill="#ff9900">200</text>
+    <text x="816" y="384" font-size="16" fill="#f4f1ea">Missing at 400 on 5000</text>
+    <text x="36" y="470" font-size="15" fill="#a7b0ba">Book 5000 at count 500 lost 0. The cap is safe only when it divides the book.</text>
+    <text x="36" y="498" font-size="15" fill="#a7b0ba">Source: results/matrix.json. Eight workers. Flush off. This grid made 0 AWS API calls.</text>
+  </g>
+</svg>

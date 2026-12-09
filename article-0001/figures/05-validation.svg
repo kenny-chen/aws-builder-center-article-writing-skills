@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Validation gates</title>
+  <desc id="desc">Shared book, count sweep, reject count, and the small Nagle probe.</desc>
+  <rect width="1200" height="520" fill="#101418"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="2.4" fill="#ff9900">VALIDATION  ·  SAME HOST  ·  SAME BOOK</text>
+    <text x="36" y="74" font-size="26" font-weight="700" fill="#f4f1ea">Three passes, four counts, eight rejects, one Nagle probe.</text>
+    <line x1="36" y1="92" x2="1164" y2="92" stroke="#343d4a" stroke-width="1"/>
+    <rect x="36" y="120" width="360" height="250" rx="8" fill="#1b212b"/>
+    <text x="56" y="160" font-size="16" font-weight="700" fill="#ff9900">Healthy paths</text>
+    <text x="56" y="200" font-size="15" fill="#f4f1ea">5000 ticks, 8 workers, 3 passes</text>
+    <text x="56" y="232" font-size="15" fill="#f4f1ea">Missing must be 0 or the run raises</text>
+    <text x="56" y="264" font-size="15" fill="#f4f1ea">Pass 2 TCP p99 229200 ns</text>
+    <text x="56" y="296" font-size="15" fill="#f4f1ea">Rank held: TCP, HTTP, batch</text>
+    <rect x="420" y="120" width="360" height="250" rx="8" fill="#1b212b"/>
+    <text x="440" y="160" font-size="16" font-weight="700" fill="#ff9900">Count sweep</text>
+    <text x="440" y="200" font-size="15" fill="#f4f1ea">Sizes 1, 100, 400, 500</text>
+    <text x="440" y="232" font-size="15" fill="#f4f1ea">Flush on and flush off</text>
+    <text x="440" y="264" font-size="15" fill="#f4f1ea">Book 4999 at count 500 loses 499</text>
+    <text x="440" y="296" font-size="15" fill="#f4f1ea">Book 4800 at count 400 loses 0</text>
+    <rect x="804" y="120" width="360" height="250" rx="8" fill="#1b212b"/>
+    <text x="824" y="160" font-size="16" font-weight="700" fill="#ff9900">Edges</text>
+    <text x="824" y="200" font-size="15" fill="#f4f1ea">8 bad signatures, all status 401</text>
+    <text x="824" y="232" font-size="15" fill="#f4f1ea">Nagle probe is 16 ticks, not 5000</text>
+    <text x="824" y="264" font-size="15" fill="#f4f1ea">One-worker runs are a later call</text>
+    <text x="824" y="296" font-size="15" fill="#f4f1ea">Spend gate is 0 USD</text>
+    <text x="36" y="420" font-size="15" fill="#a7b0ba">Percentile is nearest rank. I do not drop the max. Warmup is 400 ticks and stays out of the report.</text>
+    <text x="36" y="452" font-size="15" fill="#a7b0ba">Unit tests do not lock nanoseconds. They lock delivery, the cap tail, HMAC, and the template text.</text>
+    <text x="36" y="488" font-size="15" fill="#f4f1ea">A timing change on another PC will not hide a missing count of 200.</text>
+  </g>
+</svg>

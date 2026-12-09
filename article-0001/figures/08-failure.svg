@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Drop, flush, and the 500 cap</title>
+  <desc id="desc">Count 400 flush off loses 200 of 5000. Count 500 flush off loses 499 of 4999. Flush on keeps both books.</desc>
+  <rect width="1200" height="540" fill="#101418"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="2.4" fill="#ff9900">FAILURE AND RETEST</text>
+    <text x="36" y="74" font-size="26" font-weight="700" fill="#f4f1ea">Flush puts the tail back. The cap still needs it.</text>
+    <line x1="36" y1="92" x2="1164" y2="92" stroke="#343d4a" stroke-width="1"/>
+    <rect x="36" y="116" width="360" height="280" rx="8" fill="#1b212b" stroke="#e07a5f"/>
+    <text x="56" y="156" font-size="14" font-weight="700" fill="#e07a5f">COUNT 400  ·  FLUSH OFF</text>
+    <text x="56" y="214" font-size="32" font-weight="700" fill="#e07a5f">200 missing</text>
+    <text x="56" y="258" font-size="16" fill="#f4f1ea">Last seq 4799</text>
+    <text x="56" y="300" font-size="15" fill="#a7b0ba">Alarm ALARM</text>
+    <text x="56" y="340" font-size="15" fill="#a7b0ba">p99 23423600 ns</text>
+    <rect x="420" y="116" width="360" height="280" rx="8" fill="#1b212b" stroke="#9ccc7a"/>
+    <text x="440" y="156" font-size="14" font-weight="700" fill="#9ccc7a">COUNT 400  ·  FLUSH ON</text>
+    <text x="440" y="214" font-size="32" font-weight="700" fill="#9ccc7a">0 missing</text>
+    <text x="440" y="258" font-size="16" fill="#f4f1ea">Last seq 4999</text>
+    <text x="440" y="300" font-size="15" fill="#a7b0ba">Alarm OK</text>
+    <text x="440" y="340" font-size="15" fill="#a7b0ba">p99 24066100 ns</text>
+    <rect x="804" y="116" width="360" height="280" rx="8" fill="#1b212b" stroke="#9ccc7a"/>
+    <text x="824" y="156" font-size="14" font-weight="700" fill="#9ccc7a">COUNT 500  ·  FLUSH OFF</text>
+    <text x="824" y="214" font-size="32" font-weight="700" fill="#9ccc7a">0 missing</text>
+    <text x="824" y="258" font-size="16" fill="#f4f1ea">Last seq 4999</text>
+    <text x="824" y="300" font-size="15" fill="#a7b0ba">Cap divides the book</text>
+    <text x="824" y="340" font-size="15" fill="#a7b0ba">p99 24620000 ns</text>
+    <text x="36" y="440" font-size="15" fill="#a7b0ba">Inside a flushed batch of 400, first-tick median minus last-tick median is 130200 ns.</text>
+    <text x="36" y="472" font-size="15" fill="#a7b0ba">The shared dump dominates that gap. Position does not explain the 200 lost ticks.</text>
+    <text x="36" y="508" font-size="15" fill="#ff9900">Book 4999 at count 500 lost 499. Flush on lost 0 and kept seq 4998.</text>
+  </g>
+</svg>

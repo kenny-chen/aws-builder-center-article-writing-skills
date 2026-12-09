@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture and test sequence</title>
+  <desc id="desc">Eight local test points beside the undeployed template and its list price.</desc>
+  <rect width="1200" height="760" fill="#101418"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="2.4" fill="#ff9900">ARCHITECTURE  ·  LOCAL RUN BESIDE THE TEMPLATE</text>
+    <text x="36" y="74" font-size="26" font-weight="700" fill="#f4f1ea">Measured book on the left. Priced template on the right.</text>
+    <line x1="36" y1="92" x2="1164" y2="92" stroke="#343d4a" stroke-width="1"/>
+    <rect x="36" y="112" width="548" height="520" rx="8" fill="#1b212b" stroke="#7dcec8"/>
+    <text x="56" y="148" font-size="16" font-weight="700" fill="#7dcec8">MEASURED  ·  127.0.0.1  ·  0 AWS API CALLS</text>
+    <text x="56" y="186" font-size="15" fill="#f4f1ea">T1  Book 4999, count 500, flush off, 499 missing</text>
+    <text x="56" y="214" font-size="15" fill="#f4f1ea">T2  Book 4800, count 400, flush off, 0 missing</text>
+    <text x="56" y="242" font-size="15" fill="#f4f1ea">T3  Three passes: TCP, batch 400, HTTP</text>
+    <text x="56" y="270" font-size="15" fill="#f4f1ea">T4  Book grid, plus counts 1, 100, 400, 500</text>
+    <text x="56" y="298" font-size="15" fill="#f4f1ea">T5  Nagle probe, 16 ticks, 8 workers</text>
+    <text x="56" y="326" font-size="15" fill="#f4f1ea">T6  One worker versus eight workers</text>
+    <text x="56" y="354" font-size="15" fill="#f4f1ea">T7  Eight bad signatures, status 401</text>
+    <text x="56" y="382" font-size="15" fill="#f4f1ea">T8  List price for one us-east-1 hour</text>
+    <text x="56" y="430" font-size="15" fill="#a7b0ba">TCP struct is 20 bytes with TCP_NODELAY.</text>
+    <text x="56" y="458" font-size="15" fill="#a7b0ba">JSON batch fans one dump out to the workers.</text>
+    <text x="56" y="486" font-size="15" fill="#a7b0ba">HTTP signs canonical ASCII and checks HMAC.</text>
+    <text x="56" y="530" font-size="15" fill="#ff9900">Stamp born before the work. Sample is max worker.</text>
+    <text x="56" y="558" font-size="15" fill="#ff9900">Host is Windows Python 3.14.2, not EC2.</text>
+    <text x="56" y="600" font-size="15" fill="#f4f1ea">Shard check uses the measured drain, not a call.</text>
+    <rect x="616" y="112" width="548" height="520" rx="8" fill="#1b212b" stroke="#ff9900"/>
+    <text x="636" y="148" font-size="16" font-weight="700" fill="#ff9900">TEMPLATE  ·  NOT DEPLOYED  ·  US-EAST-1 LIST</text>
+    <text x="636" y="186" font-size="15" fill="#f4f1ea">VPC 10.30.0.0/16, two private subnets</text>
+    <text x="636" y="214" font-size="15" fill="#f4f1ea">EC2 c7i.xlarge, cluster group of one</text>
+    <text x="636" y="242" font-size="15" fill="#f4f1ea">Internal NLB, TCP 9000, two subnets</text>
+    <text x="636" y="270" font-size="15" fill="#f4f1ea">Kinesis, 1 shard, 24 hour retention</text>
+    <text x="636" y="298" font-size="15" fill="#f4f1ea">Lambda reads Secrets Manager every invoke</text>
+    <text x="636" y="326" font-size="15" fill="#f4f1ea">API Gateway POST /ticks, AWS_IAM</text>
+    <text x="636" y="354" font-size="15" fill="#f4f1ea">PrivateLink logs endpoint, one AZ</text>
+    <text x="636" y="382" font-size="15" fill="#f4f1ea">S3 gateway endpoint, fee 0</text>
+    <text x="636" y="410" font-size="15" fill="#f4f1ea">CloudWatch alarm at missing &gt;= 1</text>
+    <text x="636" y="454" font-size="15" fill="#e07a5f">No role has kinesis:PutRecords.</text>
+    <text x="636" y="482" font-size="15" fill="#e07a5f">Idle hour list price 0.226548 USD.</text>
+    <text x="636" y="526" font-size="15" fill="#a7b0ba">Egress is TCP 443 inside the VPC only.</text>
+    <text x="636" y="554" font-size="15" fill="#a7b0ba">Lab HMAC key is not in the template.</text>
+    <text x="636" y="598" font-size="15" fill="#f4f1ea">Destroy with delete-stack on the real name.</text>
+  </g>
+</svg>

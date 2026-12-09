@@ -1,0 +1,35 @@
+{
+  "region": "us-east-1",
+  "window_hours": 1,
+  "ticks": 5000,
+  "measured_usd": "0.000000",
+  "aws_api_calls": 0,
+  "idle_hour_usd": "0.226548",
+  "with_one_book_usd": "0.251618",
+  "put_units": 5000,
+  "put_units_usd": "0.000070",
+  "secret_reads": 5000,
+  "secret_reads_usd": "0.025000",
+  "lines": {
+    "ec2_c7i_xlarge": "0.178500",
+    "nlb_hour": "0.022500",
+    "nlb_lcu_idle": "0.000000",
+    "kinesis_shard": "0.015000",
+    "privatelink_one_az": "0.010000",
+    "secret_hour_share": "0.000548",
+    "s3_gateway_endpoint": "0.000000",
+    "logs_zero_bytes": "0.000000",
+    "lambda_zero_invokes": "0.000000",
+    "put_units_one_book": "0.000070",
+    "secret_reads_one_book": "0.025000"
+  },
+  "root_volume_usd": "MISSING",
+  "lambda_duration_usd": "MISSING",
+  "sources": [
+    "AmazonKinesis us-east-1 offer, publication 2026-11-25: 0.015 USD per shard-hour; 0.014 USD per 1 million PUT payload units",
+    "AWSELB us-east-1 offer, publication 2026-11-25: 0.0225 USD per Network Load Balancer-hour; 0.006 USD per LCU-hour",
+    "AWSSecretsManager offer, publication 2026-11-25: 0.40 USD per secret-month; 0.05 USD per 10000 API requests",
+    "EC2 c7i.xlarge Linux on-demand us-east-1: 0.1785 USD per hour, public price-list mirrors checked 2026-12-08",
+    "Interface VPC endpoint us-east-1: 0.01 USD per endpoint-hour per AZ"
+  ]
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Flush-on p99 by count</title>
+  <desc id="desc">p99 for counts 1, 100, 400, and 500 with flush on, beside pass 2 TCP.</desc>
+  <rect width="1200" height="640" fill="#101418"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="2.4" fill="#ff9900">MAIN RESULT  ·  FLUSH ON  ·  LOG IS NOT NEEDED</text>
+    <text x="36" y="74" font-size="26" font-weight="700" fill="#f4f1ea">Count 1 is the slow lossless path. TCP is still shortest.</text>
+    <line x1="36" y1="92" x2="1164" y2="92" stroke="#343d4a" stroke-width="1"/>
+    <text x="36" y="150" font-size="16" fill="#f4f1ea">Count 1</text>
+    <rect x="220" y="132" width="700" height="22" rx="3" fill="#e07a5f"/>
+    <text x="940" y="150" font-size="15" fill="#f4f1ea">135070400 ns</text>
+    <text x="36" y="230" font-size="16" fill="#f4f1ea">Count 100</text>
+    <rect x="220" y="212" width="129" height="22" rx="3" fill="#ff9900"/>
+    <text x="940" y="230" font-size="15" fill="#f4f1ea">24951700 ns</text>
+    <text x="36" y="310" font-size="16" fill="#f4f1ea">Count 400</text>
+    <rect x="220" y="292" width="125" height="22" rx="3" fill="#ff9900"/>
+    <text x="940" y="310" font-size="15" fill="#f4f1ea">24213800 ns</text>
+    <text x="36" y="390" font-size="16" fill="#f4f1ea">Count 500</text>
+    <rect x="220" y="372" width="127" height="22" rx="3" fill="#ff9900"/>
+    <text x="940" y="390" font-size="15" fill="#f4f1ea">24427300 ns</text>
+    <text x="36" y="470" font-size="16" fill="#f4f1ea">TCP pass 2</text>
+    <rect x="220" y="452" width="8" height="22" rx="3" fill="#9ccc7a"/>
+    <text x="940" y="470" font-size="15" fill="#f4f1ea">229200 ns</text>
+    <text x="36" y="530" font-size="15" fill="#a7b0ba">Counts 100, 400, and 500 sit near one another. Count 1 p99 is 135070400 ns. TCP p99 is 229200 ns.</text>
+    <text x="36" y="562" font-size="15" fill="#a7b0ba">Flush on, so every row lost 0 ticks. The loss chart is the comparison figure, not this one.</text>
+    <text x="36" y="600" font-size="15" fill="#ff9900">A short count is not a fast count on this host. One dump per tick falls behind.</text>
+  </g>
+</svg>
