@@ -16,7 +16,7 @@
 
 6. 技术深度：每篇使用 *12 种AWS服务*和 *15 种其他技术*，集中讲透 4 个核心服务。
 
-7. 表格：每篇使用 11 张高信息量表格。优先展示方案差异、测试条件、实测结果、失败原因、限制和最终决策。
+7. 表格：每篇使用 *11 张高信息量表格*。优先展示方案差异、测试条件、实测结果、失败原因、限制和最终决策。
 
 [AWS Community Builders Speed Run 2 Winners](https://builder.aws.com/content/3Mc0aUdLmACiQSYCYfRCBaxkm4Y/aws-community-builders-speed-run-2-winners)
 
