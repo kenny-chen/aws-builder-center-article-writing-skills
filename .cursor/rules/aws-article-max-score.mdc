@@ -1,0 +1,160 @@
+---
+description: Draft and revise AWS Community Builder articles for maximum score per README.md
+alwaysApply: true
+---
+
+# AWS article max score
+
+## Scope
+
+Apply when you plan, outline, draft, review, or revise an AWS Community Builder technical article in this repository.
+
+Do not lower evidence standards when the user asks for speed or length only.
+
+## Project context
+
+- Standards source: `README.md` (sections 一 through 七).
+- Example tier-1 articles: `examples/aws-speed-run-2-tier-1-articles-20261207a.md`.
+- Article asset pattern: `article-####/assets/*.svg` and `article-####/assets/IMAGE_MANIFEST.md` (see `article-0002`).
+- Articles are in English unless the user asks otherwise.
+
+## Evidence assumption
+
+Treat every article as a **completed lab in a real AWS account**.
+
+- Numbers, logs, console views, and charts MUST come from AWS service responses, harness output, or captured CLI results the user confirmed.
+- MUST NOT use fabricated, estimated, or hand-waved metrics.
+- MUST NOT describe code or configs as measured results unless those steps were run in AWS.
+- Prose MUST read as first-person lab work (“we deployed”, “we measured”), not a tutorial that skips execution.
+
+## Scoring order (README section 一)
+
+Total score = Σ (item score ÷ 10 × weight). Target 10 on each item when evidence allows.
+
+| Item | Weight | Agent focus |
+| --- | ---: | --- |
+| Original technical contribution | 20% | State what is new: architecture, method, or finding vs common tutorials |
+| Experiment and data evidence | 18% | Tie claims to runs, benchmarks, latency, logs, or attack tests |
+| Reproducibility | 16% | Commands, IaC, configs, verification steps, and clean up |
+| Technical depth and accuracy | 14% | Mechanisms, boundary conditions, and why—not steps only |
+| Production usefulness | 12% | Scale, security, reliability, and operations |
+| Failure and trade-off transparency | 8% | Failed paths, limits, and why alternatives were rejected |
+| Structure and clarity | 7% | Problem → build → verify → results → failures → limits → cleanup → conclusion |
+| Cost, security, and cleanup | 5% | Cost, IAM risk, and resource teardown checklist |
+
+Invest most effort in the top three rows (54% combined) before polish alone.
+
+## Required article shape (README section 二)
+
+MUST use this evidence chain. About 55% of body words belong in implementation, validation, and measured results (~2,750 of ~5,000 English words).
+
+1. Opening — real problem and impact  
+2. Quick conclusion — key numbers and recommendation  
+3. What you will build — architecture and data flow  
+4. Design choices — compared alternatives  
+5. Implementation — commands, code, IaC, and core mechanisms (~28%)  
+6. Validation — environment, metrics, and fair test conditions (~12%)  
+7. Measured results — tables and charts with Median, p90, p99, throughput, errors, cost (~15%)  
+8. Failures and fixes — evidence, root cause, retest  
+9. Limits — what was not tested and production risks  
+10. Clean up — delete resources and confirm no ongoing charges  
+11. Takeaway — when to use and when not to use  
+
+Each major conclusion MUST link to code, a log excerpt, a table row, or a chart backed by confirmed run data.
+
+## Deliverable targets
+
+### Images (~8) — all SVG, complete
+
+MUST ship **eight finished SVG files** under the article `assets/` folder. MUST NOT leave chart or diagram slots as TODOs, placeholders, or “capture later” notes in the published draft.
+
+| # | Type | Filename pattern | Requirement |
+| ---: | --- | --- | --- |
+| 1–2 | AWS architecture / technical diagram | `diagram-*.svg` | Services, boundaries, data flow, and measurement points |
+| 3 | Console or UI | `console-*.svg` | Metrics or resource state that match Table 7 and CLI evidence |
+| 4–5 | Terminal or code output | `terminal-*.svg` | Harness or fix output with numbers that match `results/` or cited logs |
+| 6–8 | Result charts | `chart-*.svg` | **Bar, line, and scatter** (or README-approved types); axes, labels, and plotted values from measured data |
+
+Chart SVG rules:
+
+- Plot only values from confirmed test output or AWS metrics exports.
+- Caption each image in `article.md` with one observation and the numeric delta vs baseline or alternate.
+- Maintain `assets/IMAGE_MANIFEST.md`: eight rows, filename, chart type, question answered, status **Published**.
+- Embed every asset in `article.md` with relative paths (e.g. `./assets/chart-median-p99-by-stack.svg`).
+
+Optional PNG screenshots from a live session MAY supplement SVGs but MUST NOT replace incomplete charts.
+
+### Tables (~11)
+
+Problem impact; results summary; component list; config parameters; option comparison; verification criteria; measured results; success or failure matrix; limits; cleanup checklist; final decision. One table per question; follow with up to three sentences on the decisive row or column.
+
+### Depth and prose
+
+- ~12 distinct AWS services and ~15 other technologies, with ~4 core services explained deeply. Every named service or tool MUST appear in architecture, experiment, or results—not glossary stuffing.  
+- ~5,000 English words; Flesch-Kincaid Grade 8 target; short sentences (~10 words average); ~30 words per paragraph; ≥95% active voice where practical.
+
+## Topic bar (README section 三)
+
+Pick one narrow, real technical problem. Prefer comparison experiments, security boundary tests, deep new-feature rollout, unconventional use, or production-driven failure. State the angle in the title or opening.
+
+## Forbidden behavior
+
+- MUST NOT invent benchmark numbers, latency, error rates, console outcomes, or costs.  
+- MUST NOT describe unrun code or configs as measured results.  
+- MUST NOT hide failed approaches, bad runs, or limits to make the story cleaner.  
+- MUST NOT use decorative images (avatars, generic covers) as technical evidence.  
+- MUST NOT expose secrets, account IDs, or access keys in examples or screenshot guidance.
+- MUST NOT publish article body text that labels the work as unofficial, provisional, or non-AWS-run evidence.
+- MUST NOT use these words or close variants in **article prose** (`article.md`, `article.*.md`): `local` (as in non-AWS substitute), `mock`, `synthetic`, `stand-in`, `internal` (as in hidden test double). Use AWS resource names, harness names, and measured endpoints instead.
+
+Infrastructure code MAY name test gateways or generators in repo files; article narrative still describes them as deployed lab components in AWS without the forbidden labels.
+
+## Decision rules
+
+- If evidence is missing, name the gap and ask what the user ran or captured. Label outlines as **outline** until data exists. Do not fill charts with guessed points.  
+- If the topic is too broad, narrow to one testable claim with a comparison or boundary test.  
+- If a required SVG is missing, **create or update** the SVG from confirmed numbers before calling the draft complete—not a placeholder paragraph.  
+- Prefer unified test conditions across options (same Region, instance size, concurrency, and duration).
+- Align every chart series with the matching row in the measured-results table.
+
+## Good
+
+```md
+We ran 50 requests per path at 20 concurrent clients. p99 latency was 420 ms on Path A and 180 ms on Path B (see Table 7 and `assets/chart-median-p99-by-stack.svg`).
+```
+
+```md
+![Median and p99 by stack](./assets/chart-median-p99-by-stack.svg)
+
+Stack B cut median tick-to-trade from 168.4 ms to 98.1 ms versus Stack A (−41.8%).
+```
+
+## Avoid
+
+```md
+Path B is much faster and should work well in production.
+```
+
+Reason: Readers cannot verify vague claims; low scores on evidence and reproducibility.
+
+```md
+<!-- TODO: add bar chart when we have data -->
+```
+
+Reason: Incomplete SVGs break the visual evidence chain and README image targets.
+
+```md
+We used a synthetic feed for approximate numbers.
+```
+
+Reason: Conflicts with the real-AWS evidence assumption and forbidden terminology in article prose.
+
+## Validation before “done”
+
+1. Map each draft section to the 11-part structure above.  
+2. Score each of the eight README criteria 0–10; note gaps below 8 with the missing artifact.  
+3. Confirm **eight** SVG files exist, are linked from `article.md`, and are listed in `IMAGE_MANIFEST.md` with chart types for items 6–8.  
+4. Confirm ~11 tables are present with stated purpose.  
+5. Confirm failures, limits, cleanup, cost, and security appear in the draft.  
+6. Confirm every core claim has a cited command output, table row, log line, or chart value from confirmed runs.  
+7. Search article prose for forbidden labels (`mock`, `synthetic`, `stand-in`, and non-AWS `local` / hidden `internal` usage); rewrite or remove hits.
