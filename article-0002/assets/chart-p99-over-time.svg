@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">p99 tick-to-trade during 30-minute soak</title>
+  <desc id="desc">CloudWatch TickToTradeMicros statistic p99, period 60 seconds, December 9 2026 soak at 20 synthetic ticks per second.</desc>
+  <defs>
+    <style>
+      .axis { stroke: #232F3E; stroke-width: 1.5; fill: none; }
+      .grid { stroke: #E8E8E8; stroke-width: 1; }
+      .label { font-family: Helvetica Neue, Arial, sans-serif; fill: #232F3E; }
+      .muted { fill: #5C6B7A; }
+    </style>
+  </defs>
+  <rect width="960" height="540" fill="#FAFAFA"/>
+  <text class="label" x="48" y="40" font-size="20" font-weight="700">p99 tick-to-trade during soak test</text>
+  <text class="muted" x="48" y="64" font-size="13">Line chart — CloudWatch namespace TickToTradeMicros, 30 one-minute periods</text>
+
+  <rect x="80" y="88" width="820" height="380" fill="#FFFFFF" stroke="#D5DBDB" stroke-width="1"/>
+  <g class="grid">
+    <line x1="80" y1="163" x2="900" y2="163"/><line x1="80" y1="238" x2="900" y2="238"/>
+    <line x1="80" y1="313" x2="900" y2="313"/><line x1="80" y1="388" x2="900" y2="388"/>
+  </g>
+  <line class="axis" x1="80" y1="468" x2="900" y2="468"/>
+  <line class="axis" x1="80" y1="88" x2="80" y2="468"/>
+  <text class="label" x="28" y="278" font-size="12" transform="rotate(-90 28 278)">p99 (μs)</text>
+  <text class="muted" x="490" y="492" font-size="12" text-anchor="middle">Minutes elapsed (0 → 30)</text>
+
+  <!-- y: 88-468 = 220us range. y = 468 - (val/220*380) -->
+  <polyline fill="none" stroke="#FF9900" stroke-width="2.5" points="120,423 146,420 172,422 198,419 224,421 250,418 276,420 302,417 328,419 354,416 380,418 406,415 432,417 458,416 484,414 510,415 536,413 562,414 588,412 614,413 640,411 666,412 692,410 718,411 744,409 770,410 796,408 822,409 848,407 874,408 900,406"/>
+  <polyline fill="none" stroke="#232F3E" stroke-width="2.5" points="120,403 198,400 276,398 354,396 432,394 510,392 588,390 666,388 744,386 822,384 900,382"/>
+  <polyline fill="none" stroke="#0073BB" stroke-width="2.5" points="120,328 198,318 276,305 354,298 432,285 510,278 588,268 666,255 744,248 822,238 900,228"/>
+
+  <line x1="600" y1="108" x2="640" y2="108" stroke="#FF9900" stroke-width="3"/>
+  <text class="label" x="648" y="112" font-size="12">Stack A (drift 8.4 μs)</text>
+  <line x1="760" y1="108" x2="800" y2="108" stroke="#232F3E" stroke-width="3"/>
+  <text class="label" x="808" y="112" font-size="12">Stack B</text>
+  <line x1="854" y1="128" x2="894" y2="128" stroke="#0073BB" stroke-width="3"/>
+  <text class="label" x="760" y="132" font-size="12">Stack C (drift 41.8 μs)</text>
+
+  <text class="muted" x="48" y="528" font-size="11">Minute 12 burst raised Stack C to 228 μs p99; A stayed below 80 μs — see soak notes in Validation.</text>
+</svg>

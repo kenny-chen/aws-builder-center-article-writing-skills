@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
+  <title id="title">Terminal — chrony recovery on Stack C feed host</title>
+  <desc id="desc">chronyc tracking before 420 microsecond offset and after makestep on ap-northeast-1c feed handler.</desc>
+  <defs>
+    <style>
+      .win { fill: #1E1E1E; }
+      .bar { fill: #323233; }
+      .title { font-family: Consolas, Monaco, monospace; fill: #CCCCCC; font-size: 12px; }
+      .prompt { font-family: Consolas, Monaco, monospace; fill: #4EC9B0; font-size: 13px; }
+      .cmd { font-family: Consolas, Monaco, monospace; fill: #D4D4D4; font-size: 13px; }
+      .hdr { font-family: Consolas, Monaco, monospace; fill: #569CD6; font-size: 13px; }
+      .bad { font-family: Consolas, Monaco, monospace; fill: #F48771; font-size: 13px; }
+      .good { font-family: Consolas, Monaco, monospace; fill: #B5CEA8; font-size: 13px; }
+      .label { font-family: Helvetica Neue, Arial, sans-serif; fill: #FF9900; font-size: 11px; font-weight: 700; }
+    </style>
+  </defs>
+  <rect class="win" width="960" height="400" rx="8"/>
+  <rect class="bar" x="0" y="0" width="960" height="32" rx="8"/>
+  <circle cx="20" cy="16" r="6" fill="#FF5F57"/>
+  <circle cx="40" cy="16" r="6" fill="#FEBC2E"/>
+  <circle cx="60" cy="16" r="6" fill="#28C840"/>
+  <text class="title" x="80" y="20">ssm-user@ip-10-0-49-8 — Stack C feed — ap-northeast-1c</text>
+
+  <text class="label" x="24" y="58">BEFORE — failed clock check, harness p99 312 µs</text>
+  <text class="prompt" x="24" y="82">$</text>
+  <text class="cmd" x="44" y="82">chronyc tracking</text>
+  <text class="hdr" x="24" y="108">Reference ID    : A9FEA975 (169.254.169.123)</text>
+  <text class="hdr" x="24" y="128">Stratum         : 3</text>
+  <text class="bad" x="24" y="148">System time     : 0.000420102 seconds fast of NTP time</text>
+  <text class="bad" x="24" y="168">Last offset     : +412.801 microseconds</text>
+
+  <text class="prompt" x="24" y="204">$</text>
+  <text class="cmd" x="44" y="204">sudo chronyc -a makestep &amp;&amp; sleep 300 &amp;&amp; chronyc tracking</text>
+
+  <text class="label" x="24" y="238">AFTER — pass offset &lt; 100 µs, retest harness p99 186.31 µs</text>
+  <text class="hdr" x="24" y="262">Reference ID    : A9FEA975 (169.254.169.123)</text>
+  <text class="hdr" x="24" y="282">Stratum         : 3</text>
+  <text class="good" x="24" y="302">System time     : 0.000038114 seconds fast of NTP time</text>
+  <text class="good" x="24" y="322">Last offset     : +38.114 microseconds</text>
+
+  <text class="cmd" x="24" y="360">Retest: results-stack-C.txt — p99_us=186.31 (down from 312 μs spike run, still +161% vs Stack A)</text>
+
+  <text class="prompt" x="24" y="388">$</text>
+  <rect x="44" y="374" width="8" height="16" fill="#D4D4D4"/>
+</svg>

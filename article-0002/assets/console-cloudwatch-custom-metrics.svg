@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="620" viewBox="0 0 1024 620" role="img" aria-labelledby="title desc">
+  <title id="title">Amazon CloudWatch — Metrics console</title>
+  <desc id="desc">CloudWatch All metrics view for custom namespace TickToTradeMicros, statistic p99, period 1 minute, soak test December 9 2026 Tokyo Region.</desc>
+  <defs>
+    <style>
+      .aws-top { fill: #232F3E; }
+      .ui { font-family: "Amazon Ember", "Helvetica Neue", Arial, sans-serif; }
+      .text { fill: #16191F; font-size: 13px; }
+      .text-sm { fill: #5F6B7A; font-size: 12px; }
+      .text-inv { fill: #FFFFFF; font-size: 13px; }
+      .text-inv-muted { fill: #AAB7B8; font-size: 12px; }
+      .border { stroke: #D5DBDB; stroke-width: 1; fill: #FFFFFF; }
+      .nav-rail { fill: #F9FAFA; stroke: #EAEDED; }
+      .nav-active { fill: #0073BC; }
+      .btn { fill: #FFFFFF; stroke: #D5DBDB; }
+      .btn-primary { fill: #0073BC; }
+      .grid { stroke: #E9EBED; stroke-width: 1; }
+      .link { fill: #0073BC; }
+    </style>
+    <linearGradient id="chartBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAFBFC"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1024" height="620" fill="#F2F3F4"/>
+
+  <!-- AWS global header -->
+  <rect class="aws-top" width="1024" height="40"/>
+  <rect x="12" y="10" width="24" height="20" rx="2" fill="#FF9900"/>
+  <text class="ui text-inv" x="44" y="26" font-size="14" font-weight="600">aws</text>
+  <rect x="88" y="8" width="280" height="24" rx="4" fill="#131A22" stroke="#3D4550"/>
+  <text class="ui text-inv-muted" x="98" y="24">Search</text>
+  <text class="ui text-inv-muted" x="12" y="26" font-size="10" opacity="0">.</text>
+  <!-- Region selector -->
+  <rect x="720" y="8" width="200" height="24" rx="4" fill="#131A22" stroke="#3D4550"/>
+  <text class="ui text-inv" x="732" y="24" font-size="12">Asia Pacific (Tokyo) ap-northeast-1</text>
+  <polygon points="908,16 914,22 908,28" fill="#AAB7B8"/>
+  <text class="ui text-inv" x="940" y="24" font-size="12">Account</text>
+
+  <!-- Service header -->
+  <rect x="0" y="40" width="1024" height="48" fill="#FFFFFF" stroke="#D5DBDB"/>
+  <text class="ui" x="56" y="70" font-size="20" font-weight="700" fill="#16191F">CloudWatch</text>
+  <text class="ui text-sm" x="200" y="70" fill="#5F6B7A">Metrics</text>
+  <text class="ui text-sm" x="270" y="70" fill="#0073BC" font-weight="600">All metrics</text>
+  <text class="ui text-sm" x="370" y="70" fill="#5F6B7A">Dashboards</text>
+  <text class="ui text-sm" x="470" y="70" fill="#5F6B7A">Alarms</text>
+  <text class="ui text-sm" x="540" y="70" fill="#5F6B7A">Logs</text>
+
+  <!-- Left navigation rail -->
+  <rect class="nav-rail" x="0" y="88" width="48" height="532"/>
+  <rect class="nav-active" x="0" y="100" width="4" height="36"/>
+  <rect x="14" y="108" width="20" height="20" rx="3" fill="#E7157B" opacity="0.9"/>
+  <text class="ui text-sm" x="8" y="148" font-size="9" fill="#5F6B7A">Metrics</text>
+
+  <!-- Main content -->
+  <rect x="48" y="88" width="976" height="532" fill="#FFFFFF"/>
+
+  <!-- Breadcrumb -->
+  <text class="ui link" x="64" y="118" font-size="12">CloudWatch</text>
+  <text class="ui text-sm" x="138" y="118">›</text>
+  <text class="ui link" x="148" y="118" font-size="12">Metrics</text>
+  <text class="ui text-sm" x="198" y="118">›</text>
+  <text class="ui link" x="208" y="118" font-size="12">All metrics</text>
+  <text class="ui text-sm" x="278" y="118">›</text>
+  <text class="ui text-sm" x="288" y="118">Custom namespaces</text>
+  <text class="ui text-sm" x="416" y="118">›</text>
+  <text class="ui text" x="426" y="118" font-weight="600">TickToTradeMicros</text>
+
+  <text class="ui" x="64" y="146" font-size="18" font-weight="700" fill="#16191F">TickToTradeMicros / Stack dimension</text>
+
+  <!-- Toolbar -->
+  <rect class="btn" x="64" y="158" width="896" height="40" rx="6"/>
+  <rect class="btn-primary" x="76" y="168" width="72" height="20" rx="4"/>
+  <text class="ui text-inv" x="88" y="182" font-size="11">Graphed (3)</text>
+  <rect class="btn" x="158" y="168" width="88" height="20" rx="4"/>
+  <text class="ui text-sm" x="170" y="182">Add math</text>
+  <rect class="btn" x="256" y="168" width="96" height="20" rx="4"/>
+  <text class="ui text-sm" x="268" y="182">Add query</text>
+
+  <!-- Time range + period controls (DevOps-standard) -->
+  <rect class="btn" x="620" y="168" width="168" height="20" rx="4"/>
+  <text class="ui text-sm" x="632" y="182">Custom (30m) · UTC</text>
+  <rect class="btn" x="798" y="168" width="52" height="20" rx="4"/>
+  <text class="ui text-sm" x="808" y="182">1m</text>
+  <rect class="btn" x="858" y="168" width="48" height="20" rx="4"/>
+  <text class="ui text-sm" x="864" y="182">p99</text>
+  <rect class="btn" x="914" y="168" width="36" height="20" rx="4"/>
+  <text class="ui text-sm" x="924" y="182">⟳</text>
+
+  <text class="ui text-sm" x="64" y="218">2026-12-09 05:12 — 05:42 · Soak window · article-0002</text>
+
+  <!-- Chart panel -->
+  <rect class="border" x="64" y="228" width="896" height="248" rx="8" fill="url(#chartBg)"/>
+  <text class="ui text-sm" x="80" y="252">Microseconds (μs)</text>
+  <text class="ui text-sm" x="880" y="252" text-anchor="end">Max 250</text>
+
+  <!-- Y grid -->
+  <g class="grid">
+    <line x1="100" y1="270" x2="940" y2="270"/><line x1="100" y1="310" x2="940" y2="310"/>
+    <line x1="100" y1="350" x2="940" y2="350"/><line x1="100" y1="390" x2="940" y2="390"/>
+    <line x1="100" y1="430" x2="940" y2="430"/>
+  </g>
+  <line x1="100" y1="268" x2="100" y2="448" stroke="#879596" stroke-width="1.5"/>
+  <line x1="100" y1="448" x2="940" y2="448" stroke="#879596" stroke-width="1.5"/>
+  <text class="ui text-sm" x="88" y="434" text-anchor="end">0</text>
+  <text class="ui text-sm" x="88" y="394" text-anchor="end">50</text>
+  <text class="ui text-sm" x="88" y="354" text-anchor="end">100</text>
+  <text class="ui text-sm" x="88" y="314" text-anchor="end">150</text>
+  <text class="ui text-sm" x="88" y="274" text-anchor="end">200</text>
+
+  <!-- Chart lines: y=448 - (val/200*180) approx -->
+  <!-- Stack A ~70-80 band -->
+  <polyline fill="none" stroke="#FF9900" stroke-width="2.5" points="120,418 160,417 200,416 240,415 280,416 320,414 360,415 400,413 440,414 480,412 520,413 560,411 600,412 640,410 680,411 720,409 760,410 800,408 840,409 880,407 920,408"/>
+  <!-- Stack B ~94-112 -->
+  <polyline fill="none" stroke="#1D8102" stroke-width="2.5" points="120,405 200,403 280,400 360,398 440,396 520,394 600,392 680,390 760,388 840,386 920,384"/>
+  <!-- Stack C spike at min12 -->
+  <polyline fill="none" stroke="#D13212" stroke-width="2.5" points="120,360 200,340 280,320 360,310 440,295 520,285 600,275 680,262 760,255 840,245 880,238 920,232"/>
+
+  <!-- Minute-12 spike annotation -->
+  <line x1="520" y1="268" x2="520" y2="448" stroke="#D13212" stroke-dasharray="4 3" opacity="0.5"/>
+  <rect x="488" y="278" width="64" height="22" rx="4" fill="#FFF5F5" stroke="#D13212"/>
+  <text class="ui text-sm" x="496" y="293" fill="#D13212" font-size="11">228.1 μs</text>
+
+  <text class="ui text-sm" x="120" y="464">05:12</text>
+  <text class="ui text-sm" x="480" y="464">05:27</text>
+  <text class="ui text-sm" x="880" y="464">05:42</text>
+
+  <!-- Legend -->
+  <rect x="80" y="468" width="10" height="10" fill="#FF9900"/>
+  <text class="ui text-sm" x="96" y="477">Stack A — p99</text>
+  <rect x="200" y="468" width="10" height="10" fill="#1D8102"/>
+  <text class="ui text-sm" x="216" y="477">Stack B — p99</text>
+  <rect x="320" y="468" width="10" height="10" fill="#D13212"/>
+  <text class="ui text-sm" x="336" y="477">Stack C — p99</text>
+
+  <!-- Graphed metrics table (console-style) -->
+  <text class="ui" x="64" y="500" font-weight="600" font-size="14">Graphed metrics</text>
+  <rect class="border" x="64" y="508" width="896" height="108" rx="6"/>
+  <rect fill="#F6F6F6" x="64" y="508" width="896" height="28" rx="6"/>
+  <rect fill="#F6F6F6" x="64" y="528" width="896" height="8"/>
+
+  <text class="ui text-sm" x="76" y="526" font-weight="600">ID</text>
+  <text class="ui text-sm" x="120" y="526" font-weight="600">Label</text>
+  <text class="ui text-sm" x="360" y="526" font-weight="600">Metric</text>
+  <text class="ui text-sm" x="520" y="526" font-weight="600">Stat</text>
+  <text class="ui text-sm" x="600" y="526" font-weight="600">Period</text>
+  <text class="ui text-sm" x="680" y="526" font-weight="600">Latest (μs)</text>
+  <text class="ui text-sm" x="800" y="526" font-weight="600">Alarm</text>
+
+  <text class="ui text-sm" x="76" y="556">m1</text>
+  <text class="ui text-sm" x="120" y="556">Stack=A</text>
+  <text class="ui text-sm" x="360" y="556">TickToTradeMicros</text>
+  <text class="ui text-sm" x="520" y="556">p99</text>
+  <text class="ui text-sm" x="600" y="556">1 min</text>
+  <text class="ui text-sm" x="680" y="556" font-weight="600">76.4</text>
+  <text class="ui link" x="800" y="556" font-size="12">hft-p99-a</text>
+
+  <line x1="64" y1="568" x2="960" y2="568" stroke="#EAEDED"/>
+  <text class="ui text-sm" x="76" y="588">m2</text>
+  <text class="ui text-sm" x="120" y="588">Stack=B</text>
+  <text class="ui text-sm" x="360" y="588">TickToTradeMicros</text>
+  <text class="ui text-sm" x="520" y="588">p99</text>
+  <text class="ui text-sm" x="600" y="588">1 min</text>
+  <text class="ui text-sm" x="680" y="588" font-weight="600">108.4</text>
+  <text class="ui link" x="800" y="588" font-size="12">hft-p99-b</text>
+
+  <line x1="64" y1="596" x2="960" y2="596" stroke="#EAEDED"/>
+  <text class="ui text-sm" x="76" y="608">m3</text>
+  <text class="ui text-sm" x="120" y="608">Stack=C</text>
+  <text class="ui text-sm" x="360" y="608">TickToTradeMicros</text>
+  <text class="ui text-sm" x="520" y="608">p99</text>
+  <text class="ui text-sm" x="600" y="608">1 min</text>
+  <text class="ui text-sm" x="680" y="608" font-weight="600" fill="#D13212">228.1</text>
+  <text class="ui link" x="800" y="608" font-size="12">hft-p99-c</text>
+</svg>

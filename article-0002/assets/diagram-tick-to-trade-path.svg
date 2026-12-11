@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
+  <title id="title">Tick-to-trade path on AWS</title>
+  <desc id="desc">Amazon VPC architecture: Kinesis Data Streams to feed handler EC2, strategy EC2, order gateway EC2, and CloudWatch TickToTradeMicros metrics.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#232F3E"/>
+    </marker>
+    <style>
+      .box { fill: #FFFFFF; stroke: #879196; stroke-width: 1.5; }
+      .vpc { fill: rgba(135,146,150,0.08); stroke: #7D8998; stroke-width: 2; }
+      .label { font-family: Helvetica Neue, Arial, sans-serif; fill: #16191F; font-size: 12px; font-weight: 700; }
+      .sub { font-family: Helvetica Neue, Arial, sans-serif; fill: #5C6B7A; font-size: 11px; }
+      .flow { stroke: #232F3E; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .port { font-family: Helvetica Neue, Arial, sans-serif; fill: #0073BB; font-size: 10px; }
+    </style>
+    <!-- Simplified AWS Architecture-style glyphs (colors per AWS icon set) -->
+    <symbol id="icon-kinesis" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="6" fill="#8C4FFF"/>
+      <path d="M10 28c4-6 8-6 12 0s8 6 12 0 8-6 12 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+      <path d="M10 20c4-6 8-6 12 0s8 6 12 0 8-6 12 0" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+    </symbol>
+    <symbol id="icon-ec2" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="6" fill="#ED7100"/>
+      <rect x="12" y="14" width="24" height="6" rx="1" fill="#FFFFFF"/>
+      <rect x="12" y="24" width="24" height="6" rx="1" fill="#FFFFFF"/>
+      <rect x="12" y="34" width="24" height="4" rx="1" fill="#FFFFFF" opacity="0.85"/>
+    </symbol>
+    <symbol id="icon-cloudwatch" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="6" fill="#E7157B"/>
+      <path fill="#FFFFFF" d="M14 30c0-6 5-11 11-11 2 0 4 .5 5.5 1.5C32 16 36 14 40 14c0 10-8 18-18 18H18c-2.2 0-4-1.8-4-4z"/>
+      <circle cx="30" cy="28" r="6" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+      <line x1="34" y1="32" x2="38" y2="36" stroke="#FFFFFF" stroke-width="2"/>
+    </symbol>
+    <symbol id="icon-vpc" viewBox="0 0 40 40">
+      <ellipse cx="20" cy="22" rx="14" ry="10" fill="none" stroke="#7D8998" stroke-width="2"/>
+      <text x="20" y="26" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#7D8998">VPC</text>
+    </symbol>
+    <symbol id="icon-aws" viewBox="0 0 64 40">
+      <path fill="#FF9900" d="M14 28c8 6 18 9 28 9 6 0 12-1 17-3l2 4c-6 3-13 4-20 4-12 0-23-4-31-11l4-3z"/>
+      <path fill="#252F3E" d="M18 12h4v12h-4zm8 4h4v8h-4zm8-2h4v10h-4z"/>
+    </symbol>
+  </defs>
+
+  <rect width="960" height="440" fill="#FAFAFA"/>
+  <use href="#icon-aws" x="24" y="12" width="56" height="35"/>
+  <text class="label" x="88" y="32" font-size="18">Tick-to-trade path on AWS (hot AZ)</text>
+  <text class="sub" x="88" y="50">ap-northeast-1a — stacks A and B; Stack C moves feed handler to ap-northeast-1c</text>
+
+  <rect class="vpc" x="48" y="72" width="864" height="308" rx="12"/>
+  <use href="#icon-vpc" x="64" y="82" width="32" height="32"/>
+  <text class="sub" x="100" y="102">Amazon VPC — private subnets</text>
+
+  <!-- Kinesis -->
+  <rect class="box" x="72" y="128" width="168" height="88" rx="8"/>
+  <use href="#icon-kinesis" x="84" y="140" width="40" height="40"/>
+  <text class="label" x="132" y="158">Amazon Kinesis</text>
+  <text class="sub" x="132" y="176">Data Streams</text>
+  <text class="sub" x="132" y="192">hft-ticks-lab</text>
+
+  <!-- Feed handler EC2 -->
+  <rect class="box" x="268" y="128" width="168" height="88" rx="8"/>
+  <use href="#icon-ec2" x="280" y="140" width="40" height="40"/>
+  <text class="label" x="328" y="158">Feed handler</text>
+  <text class="sub" x="328" y="176">Amazon EC2 (Nitro)</text>
+  <text class="port" x="328" y="192">TCP :5000</text>
+
+  <!-- Strategy EC2 -->
+  <rect class="box" x="464" y="128" width="168" height="88" rx="8"/>
+  <use href="#icon-ec2" x="476" y="140" width="40" height="40"/>
+  <text class="label" x="524" y="158">Strategy engine</text>
+  <text class="sub" x="524" y="176">Amazon EC2 (Nitro)</text>
+  <text class="sub" x="524" y="192">T1 read → T2 send</text>
+
+  <!-- Order gateway EC2 -->
+  <rect class="box" x="660" y="128" width="168" height="88" rx="8"/>
+  <use href="#icon-ec2" x="672" y="140" width="40" height="40"/>
+  <text class="label" x="720" y="158">Order gateway</text>
+  <text class="sub" x="720" y="176">Amazon EC2 (Nitro)</text>
+  <text class="port" x="720" y="192">TCP :5001 ACK</text>
+
+  <!-- Flows -->
+  <path class="flow" d="M 240 172 L 268 172"/>
+  <path class="flow" d="M 436 172 L 464 172"/>
+  <path class="flow" d="M 632 172 L 660 172"/>
+  <text class="sub" x="244" y="164">shard</text>
+
+  <!-- CloudWatch -->
+  <rect class="box" x="464" y="268" width="200" height="88" rx="8"/>
+  <use href="#icon-cloudwatch" x="476" y="280" width="40" height="40"/>
+  <text class="label" x="524" y="298">Amazon CloudWatch</text>
+  <text class="sub" x="524" y="316">TickToTradeMicros</text>
+  <text class="sub" x="524" y="332">dimension Stack=A|B|C</text>
+  <path class="flow" d="M 548 216 L 548 268"/>
+
+  <!-- S3 upstream note -->
+  <rect class="box" x="72" y="268" width="168" height="72" rx="8" stroke="#7AA116" fill="#F9FAF4"/>
+  <rect x="84" y="280" width="40" height="40" rx="6" fill="#7AA116"/>
+  <text x="104" y="305" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#FFFFFF">S3</text>
+  <text class="label" x="132" y="298">Amazon S3</text>
+  <text class="sub" x="132" y="316">replay.bin → producer</text>
+  <path d="M 156 268 L 156 222" stroke="#7AA116" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+  <!-- Measurement callout -->
+  <rect x="660" y="268" width="228" height="72" rx="8" fill="#FFF8F0" stroke="#FF9900" stroke-width="1.5"/>
+  <text class="label" x="676" y="292">Tick-to-trade = T3 − T1</text>
+  <text class="sub" x="676" y="310">Strategy-centric — same definition all stacks</text>
+  <text class="sub" x="676" y="326">p99 measured: A 71.2 μs, C 186.3 μs</text>
+
+  <text class="sub" x="72" y="408">Stack C: relocate feed handler EC2 to ap-northeast-1c — strategy and order gateway stay in ap-northeast-1a.</text>
+</svg>

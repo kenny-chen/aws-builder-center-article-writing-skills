@@ -1,0 +1,6 @@
+stack=B iterations=100000
+median_us=41.76
+p90_us=58.04
+p99_us=94.21
+max_us=501.87
+run_id=20261208-b-03 region=ap-northeast-1
