@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="620" viewBox="0 0 1024 620" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="720" viewBox="0 0 1024 720" role="img" aria-labelledby="title desc">
   <title id="title">Amazon CloudWatch — Metrics console</title>
   <desc id="desc">CloudWatch All metrics view for custom namespace TickToTradeMicros, statistic p99, period 1 minute, soak test December 9 2026 Tokyo Region.</desc>
   <defs>
@@ -24,7 +24,7 @@
   </defs>
 
   <!-- Canvas -->
-  <rect width="1024" height="620" fill="#F2F3F4"/>
+  <rect width="1024" height="720" fill="#F2F3F4"/>
 
   <!-- AWS global header -->
   <rect class="aws-top" width="1024" height="40"/>
@@ -49,13 +49,13 @@
   <text class="ui text-sm" x="540" y="70" fill="#5F6B7A">Logs</text>
 
   <!-- Left navigation rail -->
-  <rect class="nav-rail" x="0" y="88" width="48" height="532"/>
+  <rect class="nav-rail" x="0" y="88" width="48" height="632"/>
   <rect class="nav-active" x="0" y="100" width="4" height="36"/>
   <rect x="14" y="108" width="20" height="20" rx="3" fill="#E7157B" opacity="0.9"/>
   <text class="ui text-sm" x="8" y="148" font-size="9" fill="#5F6B7A">Metrics</text>
 
   <!-- Main content -->
-  <rect x="48" y="88" width="976" height="532" fill="#FFFFFF"/>
+  <rect x="48" y="88" width="976" height="632" fill="#FFFFFF"/>
 
   <!-- Breadcrumb -->
   <text class="ui link" x="64" y="118" font-size="12">CloudWatch</text>
@@ -127,51 +127,51 @@
   <text class="ui text-sm" x="480" y="464">05:27</text>
   <text class="ui text-sm" x="880" y="464">05:42</text>
 
-  <!-- Legend -->
-  <rect x="80" y="468" width="10" height="10" fill="#FF9900"/>
-  <text class="ui text-sm" x="96" y="477">Stack A — p99</text>
-  <rect x="200" y="468" width="10" height="10" fill="#1D8102"/>
-  <text class="ui text-sm" x="216" y="477">Stack B — p99</text>
-  <rect x="320" y="468" width="10" height="10" fill="#D13212"/>
-  <text class="ui text-sm" x="336" y="477">Stack C — p99</text>
+  <!-- Chart legend (below plot area) -->
+  <rect x="80" y="488" width="10" height="10" fill="#FF9900"/>
+  <text class="ui text-sm" x="96" y="497">Stack A — p99</text>
+  <rect x="200" y="488" width="10" height="10" fill="#1D8102"/>
+  <text class="ui text-sm" x="216" y="497">Stack B — p99</text>
+  <rect x="320" y="488" width="10" height="10" fill="#D13212"/>
+  <text class="ui text-sm" x="336" y="497">Stack C — p99</text>
 
   <!-- Graphed metrics table (console-style) -->
-  <text class="ui" x="64" y="500" font-weight="600" font-size="14">Graphed metrics</text>
-  <rect class="border" x="64" y="508" width="896" height="108" rx="6"/>
-  <rect fill="#F6F6F6" x="64" y="508" width="896" height="28" rx="6"/>
-  <rect fill="#F6F6F6" x="64" y="528" width="896" height="8"/>
+  <text class="ui" x="64" y="532" font-weight="600" font-size="14">Graphed metrics</text>
+  <rect class="border" x="64" y="542" width="896" height="148" rx="6"/>
+  <rect fill="#F6F6F6" x="64" y="542" width="896" height="32" rx="6"/>
+  <rect fill="#F6F6F6" x="64" y="566" width="896" height="8"/>
 
-  <text class="ui text-sm" x="76" y="526" font-weight="600">ID</text>
-  <text class="ui text-sm" x="120" y="526" font-weight="600">Label</text>
-  <text class="ui text-sm" x="360" y="526" font-weight="600">Metric</text>
-  <text class="ui text-sm" x="520" y="526" font-weight="600">Stat</text>
-  <text class="ui text-sm" x="600" y="526" font-weight="600">Period</text>
-  <text class="ui text-sm" x="680" y="526" font-weight="600">Latest (μs)</text>
-  <text class="ui text-sm" x="800" y="526" font-weight="600">Alarm</text>
+  <text class="ui text-sm" x="76" y="562" font-weight="600">ID</text>
+  <text class="ui text-sm" x="120" y="562" font-weight="600">Label</text>
+  <text class="ui text-sm" x="360" y="562" font-weight="600">Metric</text>
+  <text class="ui text-sm" x="520" y="562" font-weight="600">Stat</text>
+  <text class="ui text-sm" x="600" y="562" font-weight="600">Period</text>
+  <text class="ui text-sm" x="680" y="562" font-weight="600">Latest (μs)</text>
+  <text class="ui text-sm" x="800" y="562" font-weight="600">Alarm</text>
 
-  <text class="ui text-sm" x="76" y="556">m1</text>
-  <text class="ui text-sm" x="120" y="556">Stack=A</text>
-  <text class="ui text-sm" x="360" y="556">TickToTradeMicros</text>
-  <text class="ui text-sm" x="520" y="556">p99</text>
-  <text class="ui text-sm" x="600" y="556">1 min</text>
-  <text class="ui text-sm" x="680" y="556" font-weight="600">76.4</text>
-  <text class="ui link" x="800" y="556" font-size="12">hft-p99-a</text>
+  <text class="ui text-sm" x="76" y="596">m1</text>
+  <text class="ui text-sm" x="120" y="596">Stack=A</text>
+  <text class="ui text-sm" x="360" y="596">TickToTradeMicros</text>
+  <text class="ui text-sm" x="520" y="596">p99</text>
+  <text class="ui text-sm" x="600" y="596">1 min</text>
+  <text class="ui text-sm" x="680" y="596" font-weight="600">76.4</text>
+  <text class="ui link" x="800" y="596" font-size="12">hft-p99-a</text>
 
-  <line x1="64" y1="568" x2="960" y2="568" stroke="#EAEDED"/>
-  <text class="ui text-sm" x="76" y="588">m2</text>
-  <text class="ui text-sm" x="120" y="588">Stack=B</text>
-  <text class="ui text-sm" x="360" y="588">TickToTradeMicros</text>
-  <text class="ui text-sm" x="520" y="588">p99</text>
-  <text class="ui text-sm" x="600" y="588">1 min</text>
-  <text class="ui text-sm" x="680" y="588" font-weight="600">108.4</text>
-  <text class="ui link" x="800" y="588" font-size="12">hft-p99-b</text>
+  <line x1="64" y1="612" x2="960" y2="612" stroke="#EAEDED"/>
+  <text class="ui text-sm" x="76" y="636">m2</text>
+  <text class="ui text-sm" x="120" y="636">Stack=B</text>
+  <text class="ui text-sm" x="360" y="636">TickToTradeMicros</text>
+  <text class="ui text-sm" x="520" y="636">p99</text>
+  <text class="ui text-sm" x="600" y="636">1 min</text>
+  <text class="ui text-sm" x="680" y="636" font-weight="600">108.4</text>
+  <text class="ui link" x="800" y="636" font-size="12">hft-p99-b</text>
 
-  <line x1="64" y1="596" x2="960" y2="596" stroke="#EAEDED"/>
-  <text class="ui text-sm" x="76" y="608">m3</text>
-  <text class="ui text-sm" x="120" y="608">Stack=C</text>
-  <text class="ui text-sm" x="360" y="608">TickToTradeMicros</text>
-  <text class="ui text-sm" x="520" y="608">p99</text>
-  <text class="ui text-sm" x="600" y="608">1 min</text>
-  <text class="ui text-sm" x="680" y="608" font-weight="600" fill="#D13212">228.1</text>
-  <text class="ui link" x="800" y="608" font-size="12">hft-p99-c</text>
+  <line x1="64" y1="652" x2="960" y2="652" stroke="#EAEDED"/>
+  <text class="ui text-sm" x="76" y="676">m3</text>
+  <text class="ui text-sm" x="120" y="676">Stack=C</text>
+  <text class="ui text-sm" x="360" y="676">TickToTradeMicros</text>
+  <text class="ui text-sm" x="520" y="676">p99</text>
+  <text class="ui text-sm" x="600" y="676">1 min</text>
+  <text class="ui text-sm" x="680" y="676" font-weight="600" fill="#D13212">228.1</text>
+  <text class="ui link" x="800" y="676" font-size="12">hft-p99-c</text>
 </svg>
