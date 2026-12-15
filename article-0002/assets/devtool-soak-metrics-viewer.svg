@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="720" viewBox="0 0 1024 720" role="img" aria-labelledby="title desc">
+  <title id="title">TickToTrade Soak Monitor — custom lab DevTool</title>
+  <desc id="desc">Custom soak metrics viewer for namespace TickToTradeMicros, p99 one-minute period, stacks A B C, December 9 2026 ap-northeast-1 soak window.</desc>
+  <defs>
+    <style>
+      .mono { font-family: "Cascadia Code", "SF Mono", Consolas, monospace; }
+      .sans { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg-app { fill: #0D1117; }
+      .bg-panel { fill: #161B22; }
+      .bg-inset { fill: #0D1117; }
+      .border { stroke: #30363D; stroke-width: 1; fill: none; }
+      .text { fill: #E6EDF3; font-size: 13px; }
+      .text-dim { fill: #8B949E; font-size: 12px; }
+      .text-accent { fill: #58A6FF; font-size: 12px; }
+      .text-ok { fill: #3FB950; }
+      .text-warn { fill: #D29922; }
+      .text-bad { fill: #F85149; }
+      .btn { fill: #21262D; stroke: #30363D; }
+      .btn-on { fill: #238636; stroke: #2EA043; }
+      .grid { stroke: #21262D; stroke-width: 1; }
+    </style>
+    <linearGradient id="titleBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1F2937"/>
+      <stop offset="100%" stop-color="#161B22"/>
+    </linearGradient>
+  </defs>
+
+  <rect class="bg-app" width="1024" height="720" rx="8"/>
+
+  <!-- Window chrome -->
+  <rect width="1024" height="36" rx="8" fill="url(#titleBar)"/>
+  <rect y="28" width="1024" height="8" class="bg-app"/>
+  <circle cx="20" cy="18" r="6" fill="#F85149"/>
+  <circle cx="40" cy="18" r="6" fill="#D29922"/>
+  <circle cx="60" cy="18" r="6" fill="#3FB950"/>
+  <text class="sans text-dim" x="88" y="23" font-size="13">TickToTrade Soak Monitor</text>
+  <text class="mono text-dim" x="320" y="23" font-size="11">v0.3 · article-0002 lab</text>
+
+  <!-- Status bar -->
+  <g transform="translate(0, 44)">
+    <rect class="bg-panel" x="12" y="0" width="1000" height="52" rx="6"/>
+    <circle cx="32" cy="26" r="5" fill="#3FB950"/>
+    <text class="sans text" x="44" y="30" font-size="13" font-weight="600">Streaming</text>
+    <text class="sans text-dim" x="130" y="30">CloudWatch · namespace</text>
+    <text class="mono text-accent" x="268" y="30">TickToTradeMicros</text>
+    <text class="sans text-dim" x="420" y="30">Region</text>
+    <text class="mono text" x="468" y="30">ap-northeast-1</text>
+    <text class="sans text-dim" x="620" y="30">Last poll</text>
+    <text class="mono text" x="692" y="30">2026-12-09 05:41:58 UTC</text>
+    <text class="sans text-dim" x="12" y="48" dx="20" font-size="11">Soak window 05:12–05:42 · 20 tick/s · put_metric_data 1 Hz</text>
+  </g>
+
+  <!-- Left config column -->
+  <g transform="translate(12, 108)">
+    <rect class="bg-panel border" x="0" y="0" width="248" height="596" rx="6"/>
+    <text class="sans text" x="16" y="28" font-weight="600">Query config</text>
+
+    <text class="sans text-dim" x="16" y="56">Metric name</text>
+    <rect class="bg-inset border" x="16" y="62" width="216" height="28" rx="4"/>
+    <text class="mono text" x="24" y="81" font-size="12">TickToTradeMicros</text>
+
+    <text class="sans text-dim" x="16" y="112">Dimension</text>
+    <rect class="bg-inset border" x="16" y="118" width="216" height="28" rx="4"/>
+    <text class="mono text" x="24" y="137" font-size="12">Stack ∈ {A, B, C}</text>
+
+    <text class="sans text-dim" x="16" y="168">Period</text>
+    <rect class="btn-on" x="16" y="174" width="64" height="26" rx="4"/>
+    <text class="mono text" x="28" y="191" font-size="11">60 s</text>
+    <rect class="btn" x="88" y="174" width="64" height="26" rx="4"/>
+    <text class="mono text-dim" x="100" y="191" font-size="11">300 s</text>
+
+    <text class="sans text-dim" x="16" y="222">Statistic</text>
+    <rect class="btn-on" x="16" y="228" width="48" height="26" rx="4"/>
+    <text class="mono text" x="26" y="245" font-size="11">p99</text>
+    <rect class="btn" x="72" y="228" width="48" height="26" rx="4"/>
+    <text class="mono text-dim" x="78" y="245" font-size="11">p50</text>
+
+    <text class="sans text-dim" x="16" y="276">Alarm baseline (2× Stack A)</text>
+    <rect class="bg-inset border" x="16" y="282" width="216" height="28" rx="4"/>
+    <text class="mono text-warn" x="24" y="301" font-size="12">142 μs</text>
+
+    <text class="sans text-dim" x="16" y="336">Harness reference p99</text>
+    <text class="mono text-dim" x="16" y="356" font-size="11">A 71.2 · B 94.2 · C 186.3 μs</text>
+
+    <text class="sans text-dim" x="16" y="388">CLI (minute 26, Stack A)</text>
+    <rect class="bg-inset border" x="16" y="394" width="216" height="120" rx="4"/>
+    <text class="mono text-dim" x="22" y="412" font-size="9.5">aws cloudwatch get-metric-</text>
+    <text class="mono text-dim" x="22" y="426" font-size="9.5">statistics --namespace</text>
+    <text class="mono text-accent" x="22" y="440" font-size="9.5">TickToTradeMicros</text>
+    <text class="mono text-dim" x="22" y="454" font-size="9.5">--dimensions Stack=A</text>
+    <text class="mono text-dim" x="22" y="468" font-size="9.5">--statistics p99 --period 60</text>
+    <text class="mono text-ok" x="22" y="496" font-size="10">→ 76.4 μs</text>
+
+    <rect class="border" x="16" y="528" width="216" height="52" rx="4" fill="#1c2128"/>
+    <text class="sans text-dim" x="24" y="548" font-size="11">Runtime</text>
+    <text class="mono text" x="24" y="568" font-size="11">boto3 poll · refresh 5 s</text>
+  </g>
+
+  <!-- Main chart area -->
+  <g transform="translate(276, 108)">
+    <rect class="bg-panel border" x="0" y="0" width="736" height="400" rx="6"/>
+    <text class="sans text" x="16" y="28" font-weight="600">Soak p99 overlay</text>
+    <text class="sans text-dim" x="16" y="48">Y: microseconds (μs) · X: soak elapsed (UTC)</text>
+
+    <!-- Stack tabs -->
+    <rect class="btn-on" x="480" y="12" width="36" height="24" rx="4"/>
+    <text class="mono text" x="492" y="28" font-size="11">A</text>
+    <rect class="btn-on" x="522" y="12" width="36" height="24" rx="4"/>
+    <text class="mono text" x="534" y="28" font-size="11">B</text>
+    <rect class="btn-on" x="564" y="12" width="36" height="24" rx="4"/>
+    <text class="mono text" x="576" y="28" font-size="11">C</text>
+    <rect class="btn" x="612" y="12" width="108" height="24" rx="4"/>
+    <text class="sans text-dim" x="624" y="28" font-size="11">Export CSV</text>
+
+    <rect class="bg-inset" x="16" y="58" width="704" height="280" rx="4"/>
+    <g class="grid">
+      <line x1="56" y1="100" x2="704" y2="100"/><line x1="56" y1="160" x2="704" y2="160"/>
+      <line x1="56" y1="220" x2="704" y2="220"/><line x1="56" y1="280" x2="704" y2="280"/>
+    </g>
+    <line x1="56" y1="98" x2="56" y2="318" stroke="#484F58" stroke-width="1.5"/>
+    <line x1="56" y1="318" x2="704" y2="318" stroke="#484F58" stroke-width="1.5"/>
+    <text class="mono text-dim" x="48" y="322" text-anchor="end" font-size="10">0</text>
+    <text class="mono text-dim" x="48" y="282" text-anchor="end" font-size="10">50</text>
+    <text class="mono text-dim" x="48" y="222" text-anchor="end" font-size="10">100</text>
+    <text class="mono text-dim" x="48" y="162" text-anchor="end" font-size="10">150</text>
+    <text class="mono text-dim" x="48" y="102" text-anchor="end" font-size="10">200</text>
+
+    <polyline fill="none" stroke="#F0883E" stroke-width="2.5" points="80,288 120,287 160,286 200,285 240,286 280,284 320,285 360,283 400,284 440,282 480,283 520,281 560,282 600,280 640,281 680,279"/>
+    <polyline fill="none" stroke="#3FB950" stroke-width="2.5" points="80,275 160,272 240,268 320,265 400,262 480,258 560,255 640,252 680,248"/>
+    <polyline fill="none" stroke="#F85149" stroke-width="2.5" points="80,230 160,210 240,190 320,180 400,168 480,158 520,148 560,138 600,128 640,118 680,108"/>
+
+    <line x1="480" y1="98" x2="480" y2="318" stroke="#F85149" stroke-dasharray="4 3" opacity="0.55"/>
+    <rect x="448" y="108" width="72" height="22" rx="4" fill="#2D1B1B" stroke="#F85149"/>
+    <text class="mono text-bad" x="456" y="123" font-size="11">min 12 · 228.1</text>
+
+    <text class="mono text-dim" x="72" y="336" font-size="10">05:12</text>
+    <text class="mono text-dim" x="360" y="336" font-size="10">05:27</text>
+    <text class="mono text-dim" x="648" y="336" font-size="10">05:42</text>
+
+    <rect x="16" y="350" width="10" height="10" fill="#F0883E"/>
+    <text class="sans text-dim" x="32" y="359" font-size="11">Stack A</text>
+    <rect x="100" y="350" width="10" height="10" fill="#3FB950"/>
+    <text class="sans text-dim" x="116" y="359" font-size="11">Stack B</text>
+    <rect x="184" y="350" width="10" height="10" fill="#F85149"/>
+    <text class="sans text-dim" x="200" y="359" font-size="11">Stack C</text>
+    <text class="sans text-dim" x="520" y="359" font-size="11">Cursor minute 26 · Stack A latest</text>
+    <text class="mono text-ok" x="700" y="359" font-size="12" font-weight="600">76.4 μs</text>
+  </g>
+
+  <!-- Live series table -->
+  <g transform="translate(276, 520)">
+    <rect class="bg-panel border" x="0" y="0" width="736" height="184" rx="6"/>
+    <text class="sans text" x="16" y="28" font-weight="600">Latest bucket (p99, 1 min)</text>
+    <rect fill="#21262D" x="16" y="38" width="704" height="28" rx="4"/>
+    <text class="sans text-dim" x="28" y="56" font-size="11" font-weight="600">Stack</text>
+    <text class="sans text-dim" x="120" y="56" font-size="11" font-weight="600">Median soak (μs)</text>
+    <text class="sans text-dim" x="280" y="56" font-size="11" font-weight="600">Latest p99 (μs)</text>
+    <text class="sans text-dim" x="440" y="56" font-size="11" font-weight="600">Drift vs harness</text>
+    <text class="sans text-dim" x="580" y="56" font-size="11" font-weight="600">Peak minute</text>
+
+    <text class="mono text" x="28" y="88" font-size="12">A</text>
+    <text class="mono text-dim" x="120" y="88" font-size="12">—</text>
+    <text class="mono text-ok" x="280" y="88" font-size="12" font-weight="600">76.4</text>
+    <text class="mono text-ok" x="440" y="88" font-size="12">+8.4 μs</text>
+    <text class="mono text-dim" x="580" y="88" font-size="12">—</text>
+
+    <line x1="16" y1="100" x2="720" y2="100" stroke="#30363D"/>
+    <text class="mono text" x="28" y="124" font-size="12">B</text>
+    <text class="mono text-dim" x="120" y="124" font-size="12">108.4</text>
+    <text class="mono text" x="280" y="124" font-size="12" font-weight="600">108.4</text>
+    <text class="mono text-warn" x="440" y="124" font-size="12">+14.2 μs</text>
+    <text class="mono text-dim" x="580" y="124" font-size="12">min 18 · 112.0</text>
+
+    <line x1="16" y1="136" x2="720" y2="136" stroke="#30363D"/>
+    <text class="mono text" x="28" y="160" font-size="12">C</text>
+    <text class="mono text-dim" x="120" y="160" font-size="12">—</text>
+    <text class="mono text-bad" x="280" y="160" font-size="12" font-weight="600">228.1</text>
+    <text class="mono text-bad" x="440" y="160" font-size="12">+41.8 μs</text>
+    <text class="mono text-bad" x="580" y="160" font-size="12">min 12 · 228.1</text>
+  </g>
+</svg>

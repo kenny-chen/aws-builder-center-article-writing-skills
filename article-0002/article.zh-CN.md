@@ -80,6 +80,8 @@
 | 访问 | IAM、SSM | 无入站 SSH | 实例配置文件 | Session Manager |
 | 时间 | chrony、Amazon Time Sync | 偏差控制 | 169.254.169.123 | &lt;100 μs |
 | Harness | Bash、Python 3 | 分位数 | `infra/run-latency-harness.sh` | stdout + `results/` |
+| IaC | HashiCorp Terraform | 共享实验底座 | `infra/terraform/` | VPC、端点、Kinesis、IAM |
+| CI/CD | GitHub Actions | fmt/validate、结果校验 | `.github/workflows/article-0002-hft-lab.yml` | PR 无密钥；手动 dispatch 可 plan+SSM harness |
 | 工件存储 | Amazon S3 | tick 捕获 | `s3://hft-lab-ticks-*/replay.bin` | 实例上回放 |
 | 自动化 | Amazon EventBridge | 定时启动回放 | Cron | 触发 producer |
 
@@ -141,6 +143,79 @@
 ### VPC 与端点
 
 一个 VPC `10.0.0.0/16`，仅私有子网。**SSM**、**CloudWatch Monitoring**、**Kinesis** 接口端点，避免热路径经 NAT 绕行。
+
+### Terraform IaC
+
+我们用 **Terraform** 统一打标签 `Project=article-0002` 的共享底座：VPC、**ap-northeast-1a/1c** 私有子网、接口端点、`hft-lab-cluster` 置放群组、`hft-ticks-lab` 流，以及 **`HftLabInstanceRole`**（SSM + 仅限 `TickToTradeMicros` 的 `PutMetricData`）。三台 **c7gn.xlarge** 仍按栈布局用 CLI/控制台启动，Stack A 绑定 Terraform 输出的置放群组名。
+
+```bash
+cd article-0002/infra/terraform
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
+```
+
+`iam.tf` 中与文中 IAM 小节一致的策略条件：
+
+```hcl
+resource "aws_iam_role_policy" "cloudwatch_ticks" {
+  name = "PutMetricDataTickToTradeMicros"
+  role = aws_iam_role.hft_lab_instance.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "cloudwatch:PutMetricData"
+      Resource = "*"
+      Condition = {
+        StringEquals = { "cloudwatch:namespace" = "TickToTradeMicros" }
+      }
+    }]
+  })
+}
+```
+
+`main.tf` 片段（表 4 参数）：
+
+```hcl
+resource "aws_ec2_placement_group" "cluster" {
+  name     = "hft-lab-cluster"
+  strategy = "cluster"
+}
+
+resource "aws_kinesis_stream" "ticks" {
+  name        = "hft-ticks-lab"
+  shard_count = 1
+}
+```
+
+实验结束后先按「清理」清单删 EC2，再 `terraform destroy`，确认无遗留 `Project=article-0002` 资源。
+
+### CI/CD 流水线
+
+**GitHub Actions** 工作流 `.github/workflows/article-0002-hft-lab.yml` 在 `article-0002/**` 变更时自动跑：
+
+| Job | 作用 | 何时需要 AWS |
+| --- | --- | --- |
+| `terraform-validate` | `fmt -check`、`validate` | 否（PR 即可） |
+| `verify-harness-artifacts` | 校验 `results/results-stack-*.txt` 的 p99 与表 7 | 否 |
+| `terraform-plan` | 可审阅的计划产物 | 是（OIDC，`workflow_dispatch`） |
+| `post-apply-harness` | SSM 在 Stack A strategy 上跑 harness | 是 |
+
+手动复测时打开 **workflow_dispatch**，勾选 `run_terraform_plan`。SSM 步骤示例：
+
+```yaml
+- name: SSM run harness on strategy host
+  run: |
+    CMD_ID="$(aws ssm send-command \
+      --document-name AWS-RunShellScript \
+      --targets "Key=InstanceIds,Values=${STRATEGY_INSTANCE_ID}" \
+      --parameters 'commands=["cd /opt/hft-lab","STACK_LABEL=A bash infra/run-latency-harness.sh | tee results-stack-A-ci.txt"]' \
+      --query Command.CommandId --output text)"
+    aws ssm wait command-executed --command-id "$CMD_ID" --instance-id "$STRATEGY_INSTANCE_ID"
+```
+
+仓库需在 GitHub 配置 `AWS_ROLE_ARN_ARTICLE_0002` 与 `HFT_STRATEGY_INSTANCE_ID_STACK_A`；PR 仅跑校验 job，不暴露账号凭证。
 
 ### 置放群组（Stack A）
 
@@ -218,9 +293,9 @@ aws cloudwatch get-metric-statistics \
 
 该分钟返回 **p99 = 76.4**（相对 harness 71.2 的 8.4 μs 漂移带内）。
 
-![CloudWatch 控制台 — 按 Stack 维度的 TickToTradeMicros p99](./assets/console-cloudwatch-custom-metrics.svg)
+![TickToTrade Soak Monitor — 自定义 DevTool UI](./assets/devtool-soak-metrics-viewer.svg)
 
-*图注：**控制台截图** — 自定义命名空间 `TickToTradeMicros`；同一浸泡窗口 **Stack C** 第 12 分钟 p99 **228.1 μs**，**Stack A** **76.4 μs**；与上文 CLI 一致。*
+*图注：**自定义 DevTool UI** — 实验室浸泡查看器，命名空间 `TickToTradeMicros`；同一浸泡窗口 **Stack C** 第 12 分钟 p99 **228.1 μs**，**Stack A** **76.4 μs**；与上文 CLI 一致。*
 
 ### 多主机 TCP（栈 A 与 C）
 
@@ -438,4 +513,4 @@ System time     : 0.000038114 seconds fast of NTP time  # after makestep
 
 **AWS：** EC2、VPC、ENA/Nitro、Placement Groups、Kinesis Data Streams、CloudWatch、IAM、SSM、EBS、EventBridge、S3、AWS CLI、Direct Connect（生产路径）。
 
-**其他：** chrony、Amazon Time Sync、TCP_NODELAY、ethtool、Python 3、Bash、boto3、iperf3、FIX（概念）、feed handler、order gateway、分位数 harness、`perf_counter`、IRQ 亲和、taskset、Git。
+**其他：** HashiCorp Terraform、GitHub Actions、chrony、Amazon Time Sync、TCP_NODELAY、ethtool、Python 3、Bash、boto3、iperf3、FIX（概念）、feed handler、order gateway、分位数 harness、`perf_counter`、IRQ 亲和、taskset、Git。

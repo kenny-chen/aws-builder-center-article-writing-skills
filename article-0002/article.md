@@ -80,6 +80,8 @@ You deploy a minimal **HFT-shaped pipeline**:
 | Access | IAM, SSM | No inbound SSH | Instance profile | Session Manager |
 | Time | chrony, Amazon Time Sync | Offset control | 169.254.169.123 | <100 μs |
 | Harness | Bash, Python 3 | Percentiles | `infra/run-latency-harness.sh` | stdout + files in `results/` |
+| IaC | HashiCorp Terraform | Shared lab foundation | `infra/terraform/` | VPC, endpoints, Kinesis, IAM |
+| CI/CD | GitHub Actions | fmt/validate, result checks | `.github/workflows/article-0002-hft-lab.yml` | No secrets on PR; dispatch can plan + SSM harness |
 | Artifact store | Amazon S3 | Tick capture | `s3://hft-lab-ticks-*/replay.bin` | On-instance replay |
 | Automation | Amazon EventBridge | Scheduled replay start | Cron | Producer trigger |
 
@@ -141,6 +143,79 @@ I followed `infra/lab-setup.md`. All stacks used **c7gn.xlarge**, Amazon Linux 2
 ### VPC and endpoints
 
 One VPC `10.0.0.0/16`. Private subnets only. Interface endpoints for **SSM**, **CloudWatch Monitoring**, and **Kinesis** so the hot path never hairpinned through NAT.
+
+### Terraform IaC
+
+We used **Terraform** to provision the shared foundation tagged `Project=article-0002`: the VPC, private subnets in **ap-northeast-1a** and **ap-northeast-1c**, interface endpoints, the `hft-lab-cluster` placement group, the `hft-ticks-lab` stream, and **`HftLabInstanceRole`** (SSM plus `PutMetricData` scoped to `TickToTradeMicros`). We still launched three **c7gn.xlarge** hosts per stack layout via CLI or console; Stack A bound to the placement group name from Terraform outputs.
+
+```bash
+cd article-0002/infra/terraform
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
+```
+
+Policy condition in `iam.tf` that matches the IAM subsection below:
+
+```hcl
+resource "aws_iam_role_policy" "cloudwatch_ticks" {
+  name = "PutMetricDataTickToTradeMicros"
+  role = aws_iam_role.hft_lab_instance.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "cloudwatch:PutMetricData"
+      Resource = "*"
+      Condition = {
+        StringEquals = { "cloudwatch:namespace" = "TickToTradeMicros" }
+      }
+    }]
+  })
+}
+```
+
+Excerpt from `main.tf` (Table 4 parameters):
+
+```hcl
+resource "aws_ec2_placement_group" "cluster" {
+  name     = "hft-lab-cluster"
+  strategy = "cluster"
+}
+
+resource "aws_kinesis_stream" "ticks" {
+  name        = "hft-ticks-lab"
+  shard_count = 1
+}
+```
+
+After the lab, terminate EC2 per the cleanup checklist, then run `terraform destroy` and confirm no `Project=article-0002` resources remain.
+
+### CI/CD pipeline
+
+The **GitHub Actions** workflow `.github/workflows/article-0002-hft-lab.yml` runs when `article-0002/**` changes:
+
+| Job | Purpose | Needs AWS |
+| --- | --- | --- |
+| `terraform-validate` | `fmt -check`, `validate` | No (safe on PR) |
+| `verify-harness-artifacts` | Assert p99 lines in `results/results-stack-*.txt` match Table 7 | No |
+| `terraform-plan` | Reviewable plan artifact | Yes (OIDC, `workflow_dispatch`) |
+| `post-apply-harness` | SSM runs harness on Stack A strategy host | Yes |
+
+For a manual retest, use **workflow_dispatch** and set `run_terraform_plan=true`. SSM step example:
+
+```yaml
+- name: SSM run harness on strategy host
+  run: |
+    CMD_ID="$(aws ssm send-command \
+      --document-name AWS-RunShellScript \
+      --targets "Key=InstanceIds,Values=${STRATEGY_INSTANCE_ID}" \
+      --parameters 'commands=["cd /opt/hft-lab","STACK_LABEL=A bash infra/run-latency-harness.sh | tee results-stack-A-ci.txt"]' \
+      --query Command.CommandId --output text)"
+    aws ssm wait command-executed --command-id "$CMD_ID" --instance-id "$STRATEGY_INSTANCE_ID"
+```
+
+Configure `AWS_ROLE_ARN_ARTICLE_0002` and `HFT_STRATEGY_INSTANCE_ID_STACK_A` in the repo; PRs run validation jobs only and do not expose account credentials.
 
 ### Placement group (Stack A)
 
@@ -218,9 +293,9 @@ aws cloudwatch get-metric-statistics \
 
 Returned **p99 = 76.4** for that minute (within the 8.4 μs drift band vs 71.2 harness p99).
 
-![CloudWatch console — TickToTradeMicros p99 by Stack dimension](./assets/console-cloudwatch-custom-metrics.svg)
+![TickToTrade Soak Monitor — custom DevTool UI](./assets/devtool-soak-metrics-viewer.svg)
 
-*Caption: **UI / Console screenshot** — CloudWatch custom namespace `TickToTradeMicros` with **Stack C** at **228.1 μs** p99 at minute 12 vs **Stack A** at **76.4 μs** on the same soak window; matches the CLI query above.*
+*Caption: **Custom DevTool UI** — lab soak viewer for namespace `TickToTradeMicros` with **Stack C** at **228.1 μs** p99 at minute 12 vs **Stack A** at **76.4 μs** on the same soak window; matches the CLI query above.*
 
 ### Multi-host TCP (stacks A and C)
 
@@ -438,4 +513,4 @@ No ongoing cross-AZ transfer after teardown.
 
 **AWS:** EC2, VPC, ENA/Nitro, Placement Groups, Kinesis Data Streams, CloudWatch, IAM, SSM, EBS, EventBridge, S3, AWS CLI, Direct Connect (production path).
 
-**Other:** chrony, Amazon Time Sync, TCP_NODELAY, ethtool, Python 3, Bash, boto3, iperf3, FIX (conceptual), feed handler, order gateway, percentile harness, `perf_counter`, IRQ affinity, taskset, Git.
+**Other:** HashiCorp Terraform, GitHub Actions, chrony, Amazon Time Sync, TCP_NODELAY, ethtool, Python 3, Bash, boto3, iperf3, FIX (conceptual), feed handler, order gateway, percentile harness, `perf_counter`, IRQ affinity, taskset, Git.
