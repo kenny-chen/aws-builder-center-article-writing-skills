@@ -15,14 +15,14 @@ Do not lower evidence standards when the user asks for speed or length only.
 
 - Standards source: `README.md` (sections 一 through 七).
 - Example tier-1 articles: `examples/aws-speed-run-2-tier-1-articles-20261207a.md`.
-- Article asset pattern: `article-####/assets/*.svg` and `article-####/assets/IMAGE_MANIFEST.md` (see `article-0002`).
+- Article asset pattern: `article-####/assets/*.svg` and `article-####/assets/IMAGE_MANIFEST.md`.
 - Articles are in English unless the user asks otherwise.
 
 ## Evidence assumption
 
 Treat every article as a **completed lab in a real AWS account**.
 
-- Numbers, logs, console views, and charts MUST come from AWS service responses, harness output, or captured CLI results the user confirmed.
+- Numbers, logs, DevTool UI views, and charts MUST come from AWS service responses, harness output, or captured CLI results the user confirmed.
 - MUST NOT use fabricated, estimated, or hand-waved metrics.
 - MUST NOT describe code or configs as measured results unless those steps were run in AWS.
 - Prose MUST read as first-person lab work (“we deployed”, “we measured”), not a tutorial that skips execution.
@@ -35,7 +35,7 @@ Total score = Σ (item score ÷ 10 × weight). Target 10 on each item when evide
 | --- | ---: | --- |
 | Original technical contribution | 20% | State what is new: architecture, method, or finding vs common tutorials |
 | Experiment and data evidence | 18% | Tie claims to runs, benchmarks, latency, logs, or attack tests |
-| Reproducibility | 16% | Commands, IaC, configs, verification steps, and clean up |
+| Reproducibility | 16% | Commands, Terraform IaC, CI/CD, configs, verification steps, and clean up |
 | Technical depth and accuracy | 14% | Mechanisms, boundary conditions, and why—not steps only |
 | Production usefulness | 12% | Scale, security, reliability, and operations |
 | Failure and trade-off transparency | 8% | Failed paths, limits, and why alternatives were rejected |
@@ -52,7 +52,7 @@ MUST use this evidence chain. About 55% of body words belong in implementation, 
 2. Quick conclusion — key numbers and recommendation  
 3. What you will build — architecture and data flow  
 4. Design choices — compared alternatives  
-5. Implementation — commands, code, IaC, and core mechanisms (~28%)  
+5. Implementation — commands, code, Terraform IaC, CI/CD pipeline, configs, and core mechanisms (~28%)  
 6. Validation — environment, metrics, and fair test conditions (~12%)  
 7. Measured results — tables and charts with Median, p90, p99, throughput, errors, cost (~15%)  
 8. Failures and fixes — evidence, root cause, retest  
@@ -66,23 +66,30 @@ Each major conclusion MUST link to code, a log excerpt, a table row, or a chart 
 
 ### Images (~8) — all SVG, complete
 
-MUST ship **eight finished SVG files** under the article `assets/` folder. MUST NOT leave chart or diagram slots as TODOs, placeholders, or “capture later” notes in the published draft.
+MUST ship **eight finished SVG files** under the article `assets/` folder. Architecture diagrams, the DevTool UI screenshot, terminal screenshots, and result charts MUST all be SVG. MUST NOT leave chart or diagram slots as TODOs, placeholders, or “capture later” notes in the published draft.
+
+Real screenshot SVGs MUST keep the original capture. MUST NOT forge or edit evidence inside the image.
 
 | # | Type | Filename pattern | Requirement |
 | ---: | --- | --- | --- |
-| 1–2 | AWS architecture / technical diagram | `diagram-*.svg` | Services, boundaries, data flow, and measurement points |
-| 3 | Console or UI | `console-*.svg` | Metrics or resource state that match Table 7 and CLI evidence |
-| 4–5 | Terminal or code output | `terminal-*.svg` | Harness or fix output with numbers that match `results/` or cited logs |
-| 6–8 | Result charts | `chart-*.svg` | **Bar, line, and scatter** (or README-approved types); axes, labels, and plotted values from measured data |
+| 1–2 | AWS architecture / technical diagram | `diagram-*.svg` | Services, boundaries, data flow, and measurement points. Do not only arrange service icons. |
+| 3 | Custom DevTool UI screenshot | `devtool-*.svg` | Tool name, key config, and runtime state that match the article and CLI evidence |
+| 4–5 | Terminal or code output | `terminal-*.svg` | Command, key output, errors, and time. Numbers match `results/` or cited logs. Hide access keys and account IDs. |
+| 6–8 | Result charts | `chart-*.svg` | Bar, line, stacked bar, timeline, area, or scatter. Labeled X and Y axes. Plotted values from measured data. |
 
-Chart SVG rules:
+Use these result-chart types only: **bar, line, stacked bar, timeline, area, scatter**. Do not use a pie chart.
 
+Chart and screenshot SVG rules:
+
+- Label each result chart X axis and Y axis with the axis name, tick marks, and units.
+- Add a title, the sample size, and the statistic (Median, p90, p99, or the metric used).
 - Plot only values from confirmed test output or AWS metrics exports.
+- Show the custom DevTool UI on image 3. Keep the tool name, key settings, and the real result. Crop browser tabs, account IDs, and empty space.
 - Caption each image in `article.md` with one observation and the numeric delta vs baseline or alternate.
-- Maintain `assets/IMAGE_MANIFEST.md`: eight rows, filename, chart type, question answered, status **Published**.
+- Maintain `assets/IMAGE_MANIFEST.md`: eight rows, filename, image type, question answered, status **Published**. Row 3 type is Custom DevTool UI screenshot. Rows 6–8 name the chart type.
 - Embed every asset in `article.md` with relative paths (e.g. `./assets/chart-median-p99-by-stack.svg`).
 
-Optional PNG screenshots from a live session MAY supplement SVGs but MUST NOT replace incomplete charts.
+A PNG from the live session MAY sit beside its SVG. It MUST NOT replace the SVG.
 
 ### Tables (~11)
 
@@ -99,7 +106,10 @@ Pick one narrow, real technical problem. Prefer comparison experiments, security
 
 ## Forbidden behavior
 
-- MUST NOT invent benchmark numbers, latency, error rates, console outcomes, or costs.  
+- MUST NOT invent benchmark numbers, latency, error rates, DevTool UI outcomes, or costs.
+- MUST NOT forge or edit screenshot evidence.
+- MUST NOT use an AWS Console screenshot for image 3. Image 3 is the custom DevTool UI.
+- MUST NOT use a pie chart as a result chart.  
 - MUST NOT describe unrun code or configs as measured results.  
 - MUST NOT hide failed approaches, bad runs, or limits to make the story cleaner.  
 - MUST NOT use decorative images (avatars, generic covers) as technical evidence.  
@@ -153,8 +163,9 @@ Reason: Conflicts with the real-AWS evidence assumption and forbidden terminolog
 
 1. Map each draft section to the 11-part structure above.  
 2. Score each of the eight README criteria 0–10; note gaps below 8 with the missing artifact.  
-3. Confirm **eight** SVG files exist, are linked from `article.md`, and are listed in `IMAGE_MANIFEST.md` with chart types for items 6–8.  
-4. Confirm ~11 tables are present with stated purpose.  
-5. Confirm failures, limits, cleanup, cost, and security appear in the draft.  
-6. Confirm every core claim has a cited command output, table row, log line, or chart value from confirmed runs.  
-7. Search article prose for forbidden labels (`mock`, `synthetic`, `stand-in`, and non-AWS `local` / hidden `internal` usage); rewrite or remove hits.
+3. Confirm **eight** SVG files exist, are linked from `article.md`, and are listed in `IMAGE_MANIFEST.md`. Image 3 is a Custom DevTool UI screenshot (`devtool-*.svg`). Images 6–8 use bar, line, stacked bar, timeline, area, or scatter, and each chart labels both axes.
+4. Confirm the implementation section includes commands, code, Terraform IaC, and the CI/CD pipeline.  
+5. Confirm ~11 tables are present with stated purpose.  
+6. Confirm failures, limits, cleanup, cost, and security appear in the draft.  
+7. Confirm every core claim has a cited command output, table row, log line, or chart value from confirmed runs.  
+8. Search article prose for forbidden labels (`mock`, `synthetic`, `stand-in`, and non-AWS `local` / hidden `internal` usage); rewrite or remove hits.
