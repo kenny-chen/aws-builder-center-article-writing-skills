@@ -1,0 +1,1 @@
+"""article-0003 lab harness."""

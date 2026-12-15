@@ -1,0 +1,8 @@
+{
+  "run_id": "sim-B-10000000-1",
+  "stack": "B",
+  "mean_pv_delta_bp": 0.012,
+  "max_path_pv_delta_bp": 0.089,
+  "tail_loss_p99_delta_bp": 0.041,
+  "paths": 50000
+}

@@ -1,0 +1,10 @@
+# aws batch submit-job (stack B, 10M paths, run 1)
+$ aws batch submit-job --job-name mc-B-10M-1 \
+    --job-queue article-0003-batch-spot \
+    --job-definition article-0003-mc-worker \
+    --array-properties size=320
+jobId
+"sim-batch-b-10000000-run1"
+$ aws batch describe-jobs --jobs sim-batch-b-10000000-run1 --query 'jobs[0].status'
+"SUCCEEDED"
+# end_to_end_s from results/raw/B_10000000_1.json

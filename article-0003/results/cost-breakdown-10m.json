@@ -1,0 +1,17 @@
+{
+  "B": {
+    "compute": 38.5,
+    "orchestration": 0.6,
+    "s3": 0.35
+  },
+  "M": {
+    "compute": 40.2,
+    "orchestration": 4.1,
+    "s3": 0.35
+  },
+  "F": {
+    "compute": 52.8,
+    "orchestration": 1.2,
+    "s3": 0.35
+  }
+}
