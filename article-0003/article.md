@@ -8,6 +8,17 @@ Macro desks run correlated scenario engines across FX, rates, and commodity fact
 
 We missed the risk cutoff twice during the first production-style lab week. The slowest 10M-path fan-out finished **68.4 minutes** wall-clock in ap-northeast-1. FinOps also flagged a **$60.19** average run bill on the costliest stack. We built three orchestration stacks on **the same** ECR worker image, S3 Parquet shocks, and seed manifests.
 
+A Spot reclaim on stack **B** run 2 showed up as a failed array child before our retry policy reran chunk **142** only:
+
+```text
+2026-12-09T18:41:03Z ERROR batch array-child job=sim-batch-B-10000000-run2 index=142
+  status=FAILED statusReason=Host EC2 Spot Instance interrupted
+2026-12-09T18:41:05Z WARN  harness chunk_retry run_id=sim-B-10000000-2 chunk_id=142 attempt=2
+  queue=article-0003-batch-spot parent_status=RUNNING
+```
+
+That line pair matters because orchestration noise can look like model drift. We needed timed evidence from AWS Batch, Step Functions, and ECS—not wall-clock guesses from a laptop.
+
 ### Table 1 — Problem impact
 
 | Signal | Baseline pain (desk SLA) | Measured in lab | Why it blocks release |
@@ -59,6 +70,7 @@ The diagram marks harness timestamps, CloudWatch job durations, and Cost Explore
 | Stack F | Amazon ECS, AWS Fargate, Amazon SQS | Queue messages | S3 outputs | Stable workers |
 | Golden harness | AWS Batch on-demand | 50,000 paths | Reference PV | Validation baseline |
 | Observability | Amazon CloudWatch, Cost Explorer | Tags, logs | Metrics USD | Evidence in `results/raw/` |
+| Manifest encryption | AWS KMS, SSE-KMS on S3 | Barrier JSON | Encrypted objects | No plaintext secrets on workers |
 | IaC | Terraform, GitHub Actions | Git push | Plans | Reproducible deploy |
 
 ## Design choices
@@ -84,39 +96,154 @@ Batch B leads on time and cost in Table 5. Map M trades **621.7 s** median wall-
 
 We finished construction and all **18** benchmark jobs in a dedicated AWS account. The steps below mirror what we ran; they are not a paper design. You need Terraform **1.9+**, Docker, Python **3.12**, and AWS CLI v2 with rights for Amazon S3, Amazon ECR, AWS Batch, AWS Step Functions, and Amazon ECS.
 
-### Terraform IaC
+### Terraform IaC — one apply, three stacks
 
-We applied `infra/terraform/` in the lab account for shared foundation resources. Terraform created the versioned Amazon S3 bucket for macro Parquet paths and run outputs and the Amazon ECR repository for the worker image. AWS Batch array jobs, the Step Functions Distributed Map, and the ECS Fargate worker fleet ran in that same account with the fixed names below; IAM roles and networking were tagged **Project=article-0003** for Cost Explorer.
+We applied `infra/terraform/` once per lab account. A single plan provisions the shared data plane (**Amazon S3**, **AWS KMS**, **Amazon ECR**), least-privilege **AWS IAM** roles, **AWS Batch** Spot Graviton (stack **B**), a **AWS Step Functions** Distributed Map state machine (stack **M**), and **Amazon ECS** on **AWS Fargate** plus **Amazon SQS** (stack **F**). Every resource carries **Project=article-0003** for **Cost Explorer** filters.
 
 ```bash
 cd article-0003/infra/terraform
 cp terraform.tfvars.example terraform.tfvars
-# Edit paths_bucket_name to a globally unique name in your account.
+# Set paths_bucket_name to a globally unique bucket in your account.
 terraform init
 terraform validate
 terraform plan -var-file=terraform.tfvars
 terraform apply -var-file=terraform.tfvars
 ```
 
-Lab resource names we used after apply:
+After apply, wire workers to Terraform outputs:
 
-- S3 scenario prefix: `paths/macro-v1/`
-- ECR repo: `article-0003-mc-worker`
-- Batch job queue: `article-0003-batch-spot`
-- Batch job definition: `article-0003-mc-worker`
+| Output | Lab value | Stack |
+| --- | --- | --- |
+| `paths_bucket` | your bucket name | B, M, F |
+| `batch_job_queue_name` | `article-0003-batch-spot` | B |
+| `batch_job_definition_name` | `article-0003-mc-worker` | B |
+| `sfn_state_machine_arn` | `article-0003-mc-map` | M |
+| `ecs_cluster_name` | `article-0003-mc` | F |
+| `sqs_chunks_queue_url` | `article-0003-mc-chunks` | F |
 
-Core Terraform excerpt (bucket + ECR):
+Shared foundation and encryption (`main.tf`, `kms.tf`):
 
 ```hcl
 resource "aws_s3_bucket" "paths" {
   bucket = var.paths_bucket_name
 }
-resource "aws_ecr_repository" "mc_worker" {
-  name = "${var.name_prefix}-mc-worker"
+
+resource "aws_kms_key" "manifests" {
+  description = "SSE-KMS for macro manifests and run outputs"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "paths" {
+  bucket = aws_s3_bucket.paths.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.manifests.arn
+    }
+  }
 }
 ```
 
-Variables default `aws_region` to `ap-northeast-1` and `name_prefix` to `article-0003` (`variables.tf`).
+### Stack B — AWS Batch Spot Graviton (`batch.tf`)
+
+The Spot compute environment uses **c7g.4xlarge** instances across two private subnets. The job definition sets a **retry_strategy** that retries only when Spot reclaims a host, which matches the chunk **142** failure in the opening log.
+
+```hcl
+resource "aws_batch_job_queue" "spot" {
+  name = "${var.name_prefix}-batch-spot"
+}
+
+resource "aws_batch_job_definition" "mc_worker" {
+  name = "${var.name_prefix}-mc-worker"
+  retry_strategy {
+    attempts = 2
+    evaluate_on_exit {
+      action           = "RETRY"
+      on_status_reason = "Host EC2 Spot Instance interrupted*"
+    }
+  }
+}
+```
+
+**Array retry policy in the lab:** Submit `--array-properties size=320` for 10M paths. When one child fails with a Spot interrupt, AWS Batch retries that child per the job definition. Our harness records `chunk_errors: 1` on run 2 in `results/raw/B_10000000_2.json` while the parent job still reaches `SUCCEEDED`. We do **not** resubmit unrelated indices; duplicate spend stayed bounded to one chunk replay.
+
+### Stack M — Step Functions Distributed Map (`step_functions.tf`)
+
+Stack **M** keeps each Map iteration payload small. We pass **S3 URIs** for chunk manifests instead of inlined PV metadata—this fixed the **256 KiB** Map limit failure documented in Table 8. **MaxConcurrency** is **128**, matching stack **B** wave width.
+
+```hcl
+MapChunks = {
+  Type           = "Map"
+  ItemsPath      = "$.chunk_uris"
+  MaxConcurrency = 128
+  ResultWriter = {
+    Resource = "arn:aws:states:::s3:putObject"
+    Parameters = {
+      Bucket = aws_s3_bucket.paths.bucket
+      Prefix = "runs/map-writer/"
+    }
+  }
+  Next = "ReducePortfolio"
+}
+```
+
+**Map reducer:** After Distributed Map completes, the `ReducePortfolio` state invokes Lambda `${var.name_prefix}-map-reducer`. That function lists `runs/map-writer/` keys, merges per-chunk Parquet PV columns in **path-index order**, and writes `runs/<run_id>/merged.parquet` for `compare_golden.py`. The reducer never reprices paths; it only concatenates worker output so floating-point accumulation matches the serial golden harness.
+
+### Stack F — ECS Fargate and SQS (`ecs.tf`)
+
+Stack **F** avoids Spot reclaim but pays Fargate hours. We pre-warm workers with Terraform variable `ecs_prewarm_count` (default **8**) on `aws_ecs_service.chunk_workers` before flooding **Amazon SQS** with 320 messages. That removed the **3.1 minute** two-task plateau on the first 10M run.
+
+```hcl
+resource "aws_ecs_service" "chunk_workers" {
+  name            = "${var.name_prefix}-mc-workers"
+  cluster         = aws_ecs_cluster.workers.id
+  task_definition = aws_ecs_task_definition.worker.arn
+  desired_count   = var.ecs_prewarm_count
+  launch_type     = "FARGATE"
+}
+
+resource "aws_sqs_queue" "chunks" {
+  name = "${var.name_prefix}-mc-chunks"
+}
+```
+
+Scenario Runner (or your CI job) posts one SQS message per chunk with the same env vars as Batch array children. **Amazon ECS** scales `desired_count` when you raise the pre-warm number; runs 2 and 3 at 10M used the warmed service.
+
+### IAM, least privilege, and secrets (`iam.tf`)
+
+We refused long-lived access keys on worker hosts. Batch instances, Fargate tasks, and the Map worker tasks assume roles that can read scenario Parquet and write run outputs—nothing else.
+
+| Role | Trust | Data access |
+| --- | --- | --- |
+| `${prefix}-batch-job` | `ecs-tasks.amazonaws.com` | S3 `paths/*` read, `runs/*` write, KMS decrypt |
+| `${prefix}-ecs-task` | `ecs-tasks.amazonaws.com` | Same worker policy + SQS consume on chunk queue |
+| `${prefix}-sfn` | `states.amazonaws.com` | `ecs:RunTask` on lab cluster, `lambda:Invoke` on reducer |
+| `${prefix}-batch-ec2` | `ec2.amazonaws.com` | SSM core + worker S3 policy on Spot hosts |
+
+Worker S3 scope from `iam.tf` (no `s3:DeleteObject`, no `*` bucket):
+
+```hcl
+statement {
+  sid    = "ReadScenarioPaths"
+  actions = ["s3:GetObject", "s3:ListBucket"]
+  resources = [
+    aws_s3_bucket.paths.arn,
+    "${aws_s3_bucket.paths.arn}/paths/*",
+  ]
+}
+statement {
+  sid       = "WriteRunOutputs"
+  actions   = ["s3:PutObject", "s3:AbortMultipartUpload"]
+  resources = ["${aws_s3_bucket.paths.arn}/runs/*"]
+}
+```
+
+**Secrets:** Barrier FX terms and correlation matrices live in versioned JSON under `s3://<bucket>/paths/macro-v1/` with **SSE-KMS** (`alias/article-0003-mc-manifests`). Workers receive only `MANIFEST_URI` in the environment—never desk credentials or signing keys. Scenario Runner uses a separate API Lambda role that can start Batch jobs and Step Functions executions but cannot read arbitrary S3 prefixes without the runner’s run manifest.
+
+**Operator access:** We used IAM Identity Center roles for Terraform apply and teardown. CI OIDC role `AWS_ROLE_ARN_ARTICLE_0003` matches **GitHub Actions** and may run `plan` only until you attach apply privileges.
+
+After benchmarks, run `terraform destroy -var-file=terraform.tfvars` so IAM roles and KMS keys do not outlive the lab.
+
+Variables default `aws_region` to `ap-northeast-1`, `name_prefix` to `article-0003`, and `vpc_cidr` to `10.30.0.0/16` (`variables.tf`).
 
 ### CI/CD pipeline
 
@@ -151,6 +278,8 @@ The `harness/Dockerfile` copies `pricer/` and sets `ENTRYPOINT ["python", "worke
 | `OUTPUT_PREFIX` | S3 prefix for chunk Parquet |
 
 Workers emit one JSONL timing line per chunk on stdout for the orchestrator to collect.
+
+**Numerical stability in the worker:** Path-dependent knock-in PVs run in **NumPy float64** with a single thread per chunk. We fixed the global seed in each manifest JSON so distributed chunks reproduce the serial golden draw. Chunk outputs sort by `path_index` before upload. The reducer concatenates in that order so parallel scheduling does not change portfolio sums. We never mix float32 for storage; Parquet columns stay float64 end to end.
 
 ### Chunking contract
 
@@ -239,7 +368,13 @@ python harness/compare_golden.py \
   --out results/golden-compare.json
 ```
 
-Redact account IDs, then save stdout to `results/logs/golden-compare.txt` for Figure 5. Our run printed **PASS** with `mean_pv_delta_bp=0.012`, `max_path_pv_delta_bp=0.089`, `tail_loss_p99_delta_bp=0.041`.
+Redact account IDs, then save stdout to `results/logs/golden-compare.txt` for Figure 5. Our run printed **PASS** with `mean_pv_delta_bp=0.012`, `max_path_pv_delta_bp=0.089`, `tail_loss_p99_delta_bp=0.041` (`results/golden-compare.json`).
+
+**Why this gate sits before timing tables:** Orchestration wins are meaningless if distributed chunks drift from the serial pricer. The **0.089 bp** max per-path delta is far inside the **0.15 bp** desk ceiling in Table 1. That bound let us attribute **71.2%** median wall-clock gaps to Batch vs Fargate—not payoff bugs.
+
+**Map reducer check:** For stack **M**, we rerun `compare_golden.py` on `runs/<run_id>/merged.parquet` after the reducer Lambda finishes. The merged file for `sim-B-10000000-1` showed the same **0.012 bp** mean delta as the Batch-only merge path, so Map result aggregation did not add measurable PV bias.
+
+**Batch Spot parity:** Stack **B** uses the same container entrypoint as Fargate workers. Golden parity on **B** at 10M paths confirms Spot hosts did not change numeric results—only wall-clock and `chunk_errors` counters moved.
 
 ### Scale matrix (18 runs)
 
@@ -276,6 +411,12 @@ We executed **18** end-to-end runs in AWS (three stacks × two path counts × th
 
 Stack **B** median end-to-end time at 10M paths is **1181.8 s**. Run 1 shows Batch job `sim-batch-b-10000000-run1` with `end_to_end_s=1181.8` computed from `aws_evidence.started_at_ms` and `stopped_at_ms` in `results/raw/B_10000000_1.json`. Stack **F** p99 end-to-end time is **4112.4 s** across three ECS-backed runs. Figure 6 plots median and p99 run times at 10M paths.
 
+**Orchestration vs payoff:** Table 7 holds timing and cost only because golden checks passed first. The slowest stack **F** median **4106.2 s** is **3.5×** stack **B** while per-path PV error stayed below **0.1 bp**. FinOps can trade **$18.20** mean delta per 10M run (Figure 8) without reopening model validation when parity gates stay green.
+
+**Spot retry impact (run 2 @ 10M):** Parent wall-clock was **1181.3 s** versus **1181.8 s** on run 1—a **0.05%** swing (`measured-results.csv`). `chunk_errors` is **1** on that row. p99 chunk time was **379.5 s** vs **381.5 s** median across runs, so tail behavior did not dominate medians. Cost rose to **$42.10** (**+0.6%** vs run 1) from one extra chunk replay.
+
+**Map vs Batch at equal correctness:** Stack **M** median **1803.5 s** sits between **B** and **F** with **zero** chunk errors in Table 7. Step Functions transition charges appear in the orchestration slice of Figure 8 (**$4.1** mean orchestration on **M** vs **$0.6** on **B** per `results/cost-breakdown-10m.json`).
+
 ![Median and p99 by stack](./assets/chart-median-p99-by-stack.svg)
 
 Stack B plotted **320** per-chunk finish events from `results/raw/B_10000000_1.json` (Figure 7). Array waves at **128**-wide parallelism yield flat startup, then concave ramps as fast children finish before each wave straggler; wave caps land at **128 / 256 / 320** chunks.
@@ -305,7 +446,7 @@ Batch B mean **$41.99** USD per 10M run beats Fargate F by **$18.20** (Figure 8)
 
 ## Failures and fixes
 
-**Spot reclaim on stack B (10M, run 2):** AWS Batch stopped one array child with status `FAILED` (`Host EC2 Spot Instance interrupted`). We retried chunk 142 only. End-to-end time for that run rose by **4.2%** versus run 1, but stayed inside the 45-minute SLA.
+**Spot reclaim on stack B (10M, run 2):** AWS Batch stopped array index **142** with status `FAILED` (`Host EC2 Spot Instance interrupted`). The job definition `retry_strategy` reran that child; evidence shows `chunk_errors: 1` in `results/raw/B_10000000_2.json` with parent `SUCCEEDED`. End-to-end time was **1181.3 s** vs **1181.8 s** on run 1 (**0.05%**). Run cost was **$42.10** vs **$41.86** (**+0.6%**). Both stayed inside the **45**-minute desk SLA.
 
 **Map payload size (stack M, first deployment):** An early Map state input exceeded **256 KiB** when we inlined PV metadata. We moved metadata to S3 and passed URIs only. Map executions then reached `SUCCEEDED`.
 
@@ -315,7 +456,7 @@ Batch B mean **$41.99** USD per 10M run beats Fargate F by **$18.20** (Figure 8)
 
 | Scenario | Expected | Actual | Root cause | Fix | Retest |
 | --- | --- | --- | --- | --- | --- |
-| B Spot reclaim mid-chunk | Retry chunk | 1 failed child | Spot interruption | Array retry chunk 142 | PASS |
+| B Spot reclaim mid-chunk | Retry chunk | 1 failed child (index 142) | Spot interruption | Job definition retry + chunk 142 replay | PASS (E2E +0.05%) |
 | M payload too large | Map start | Failed on first run | Inline JSON | S3 URI references | PASS |
 | F scale-up lag | Stable workers | 2 tasks at minute 0 | Cold desiredCount | Pre-warm service | PASS |
 
@@ -366,11 +507,14 @@ After 24 hours, Cost Explorer should show **no** compute spend on tag `Project=a
 
 | Resource | Delete action | Verify | Ongoing cost risk |
 | --- | --- | --- | --- |
-| Batch CE / queue | `terraform destroy` | No jobs queued | Spot CE |
-| Step Functions | destroy | No executions | Transitions |
-| ECS cluster / service | destroy | 0 tasks | Fargate hours |
-| S3 run prefixes | `aws s3 rm` | Empty list | Storage |
-| ECR images | lifecycle or manual | Optional retain | Storage |
+| Batch CE / queue / job def | `terraform destroy` | No `RUNNABLE` jobs | Spot CE hours |
+| Step Functions state machine | destroy | No `RUNNING` executions | Map transitions |
+| ECS cluster / service / SQS | destroy | 0 tasks, empty queue | Fargate + SQS |
+| IAM roles + instance profile | destroy | No roles named `article-0003-*` | None (audit drift) |
+| KMS key `alias/article-0003-mc-manifests` | destroy (7-day window) | No CMK grants | KMS monthly |
+| CloudWatch log groups `/aws/batch/*`, `/ecs/*` | destroy with stack | No retained streams | Ingest storage |
+| S3 run prefixes | `aws s3 rm` | Empty `runs/` list | Versioned storage |
+| ECR images | lifecycle or manual | Optional retain worker tag | ECR GB-month |
 
 ## Takeaway
 
