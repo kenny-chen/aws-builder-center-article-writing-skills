@@ -1,6 +1,6 @@
 # article-0003 — Path-dependent macro portfolio Monte Carlo on AWS
 
-English draft: [`article.md`](./article.md). Structural outline: [`outline.md`](./outline.md). Work tracking: [`TODO.md`](./TODO.md).
+English draft: [`article.md`](./article.md). Simplified Chinese: [`article.zh-CN.md`](./article.zh-CN.md). Structural outline: [`outline.md`](./outline.md). Work tracking: [`TODO.md`](./TODO.md).
 
 ## Claim under test
 
