@@ -537,3 +537,9 @@ Use **Batch Spot Graviton** when median wall-clock at 10M paths must stay under 
 | Use Batch B when | Use Map M when | Use Fargate F when | Avoid |
 | --- | --- | --- | --- |
 | Default for 10M path-dependent MC when Spot capacity is available. | Use when you want managed fan-out and fewer Batch ops touch points. | Use for steady concurrency without Spot reclaim; pay the premium. | Single Lambda @ 10M paths |
+
+## References
+
+Jex, M., Henderson, R., & Wang, D. (1999). Pricing exotics under the smile. *Risk*, *12*(11), 72–75. J.P. Morgan Securities Inc., London Derivatives Research.
+
+Khuong-Huu, P. (1999). Swaptions with a smile. *Risk*, *12*(8), 107–111. J.P. Morgan, London.

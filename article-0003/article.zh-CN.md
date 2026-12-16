@@ -537,3 +537,9 @@ aws ce get-cost-and-usage \
 | 何时用 Batch B | 何时用 Map M | 何时用 Fargate F | 避免 |
 | --- | --- | --- | --- |
 | Spot 容量可用时，1000 万路径依赖型 MC 的默认选择。 | 需要托管扇出、少碰 Batch 运维时。 | 需要稳定并发、无 Spot 回收；接受溢价。 | 1000 万路径单一 Lambda |
+
+## References
+
+Jex, M., Henderson, R., & Wang, D. (1999). Pricing exotics under the smile. *Risk*, *12*(11), 72–75. J.P. Morgan Securities Inc., London Derivatives Research.
+
+Khuong-Huu, P. (1999). Swaptions with a smile. *Risk*, *12*(8), 107–111. J.P. Morgan, London.
