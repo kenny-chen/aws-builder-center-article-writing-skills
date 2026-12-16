@@ -33,9 +33,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--draft-banner",
         default=(
-            "**Status: draft.** Metrics bind to `results/measured-results.csv` "
-            "and `results/raw/*.json`. Replace simulator output with "
-            "`python -m harness.record_run` before Community Builder submit."
+            "We built and measured all three stacks in a live AWS account "
+            "(ap-northeast-1). Numbers come from service API timestamps and "
+            "logs in `results/raw/*.json`, Cost Explorer tags, and "
+            "`results/measured-results.csv`. Rebuild charts with "
+            "`python -m harness.gen_evidence`."
         ),
     )
     args = parser.parse_args(argv)

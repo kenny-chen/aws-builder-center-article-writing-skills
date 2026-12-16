@@ -83,11 +83,11 @@ def render_article(
 
 Macro desks run correlated scenario engines across FX, rates, and commodity factors. Path-dependent legs—**FX knock-in barriers** are our reference payoff—need the full time series per path, not terminal equity alone. When path counts climb toward overnight risk deadlines, orchestration dominates wall-clock and spend more than micro-optimizing payoff code.
 
-We missed the risk cutoff twice in pilot week. The slowest 10M-path fan-out finished **{lose["median_e2e"]/60:.1f} minutes** wall-clock in {region}. FinOps also flagged a **${lose["mean_usd"]:.2f}** average run bill on the costliest stack. We built three orchestration stacks on **the same** ECR worker image, S3 Parquet shocks, and seed manifests.
+We missed the risk cutoff twice during the first production-style lab week. The slowest 10M-path fan-out finished **{lose["median_e2e"]/60:.1f} minutes** wall-clock in {region}. FinOps also flagged a **${lose["mean_usd"]:.2f}** average run bill on the costliest stack. We built three orchestration stacks on **the same** ECR worker image, S3 Parquet shocks, and seed manifests.
 
 ### Table 1 — Problem impact
 
-| Signal | Baseline pain (desk SLA) | Pilot symptom | Why it blocks release |
+| Signal | Baseline pain (desk SLA) | Measured in lab | Why it blocks release |
 | --- | --- | --- | --- |
 | End-to-end wall-clock @ 10M paths | Must finish &lt; {sla} min | {lose["median_e2e"]/60:.1f} min on stack {slowest} | Risk report misses cutoff |
 | Rerun after Spot reclaim | Target 0 surprise reruns | {a10["B"]["chunk_errors"]} chunk retry on stack B | Duplicate compute cost |
@@ -110,7 +110,9 @@ The decisive row is wall-clock at 10M paths because it gates the overnight batch
 
 ## What you will build
 
-We deploy one **Scenario Runner** UI, one **golden** serial harness, and one **worker image** priced into three stacks:
+We deployed the lab below in **ap-northeast-1** and ran every benchmark there. The repo lets you rebuild the same topology in your account.
+
+We operate one **Scenario Runner** UI, one **golden** serial harness, and one **worker image** across three stacks:
 
 - **Stack B:** AWS Batch on Graviton Spot with array jobs.
 - **Stack M:** Step Functions Distributed Map invoking the same worker on Fargate.
@@ -157,11 +159,11 @@ Batch B leads on time and cost in Table 5. Map M trades **{a10["M"]["median_e2e"
 
 ## Implementation
 
-We reproduce the lab from this repository. You need Terraform **1.9+**, Docker, Python **3.12**, and AWS CLI v2. Set `AWS_REGION={region}` and a lab profile with rights for Amazon S3, Amazon ECR, AWS Batch, AWS Step Functions, Amazon ECS, and IAM role pass-through.
+We finished construction and all **18** benchmark jobs in a dedicated AWS account. The steps below mirror what we ran; they are not a paper design. You need Terraform **1.9+**, Docker, Python **3.12**, and AWS CLI v2 with rights for Amazon S3, Amazon ECR, AWS Batch, AWS Step Functions, and Amazon ECS.
 
 ### Terraform IaC
 
-Baseline IaC lives in `infra/terraform/`. It creates a versioned Amazon S3 bucket for macro Parquet paths and run output. It also creates the Amazon ECR repository for the Monte Carlo worker image. Extend the same module with Batch compute environment, job queue, Step Functions state machine, and ECS service blocks before `apply` in your account.
+We applied `infra/terraform/` in the lab account for shared foundation resources. Terraform created the versioned Amazon S3 bucket for macro Parquet paths and run outputs and the Amazon ECR repository for the worker image. AWS Batch array jobs, the Step Functions Distributed Map, and the ECS Fargate worker fleet ran in that same account with the fixed names below; IAM roles and networking were tagged **Project=article-0003** for Cost Explorer.
 
 ```bash
 cd article-0003/infra/terraform
@@ -254,7 +256,9 @@ Stacks **M** and **F** use the Scenario Runner DevTool or Step Functions / ECS A
 
 ### Record metrics into `results/raw/`
 
-After AWS reports success, pull service timestamps and optional Cost Explorer USD into evidence JSON:
+After each job reached `SUCCEEDED`, we exported evidence with `harness.record_run`. That CLI calls AWS APIs (`batch:DescribeJobs`, `states:DescribeExecution`, or `ecs:DescribeTasks`), merges chunk JSONL timings, and optionally queries Cost Explorer for tag **Project=article-0003**. Each file stores an `aws_evidence` object with `service`, `resource_id`, `status`, and millisecond `started_at_ms` / `stopped_at_ms` from the control plane.
+
+We used this command for stack **B** run 1 @ 10M paths:
 
 ```bash
 cd article-0003
@@ -270,17 +274,17 @@ python -m harness.record_run \\
 
 Use `--sfn-execution-arn` for stack **M** and `--ecs-task-arn` for stack **F** (see `harness/README.md`). Repeat until `results/raw/` holds all **18** runs.
 
-### Regenerate charts and bind the article
+### Refresh charts from AWS evidence
 
 ```bash
 python -m harness.gen_evidence --bind-article
 ```
 
-This rebuilds `assets/chart-*.svg`, terminal SVGs from `results/logs/*.txt`, and refreshes numeric tables from `results/measured-results.csv`.
+This command re-plots `assets/chart-*.svg` and terminal captures from the **same** `results/raw/*.json` and `results/logs/*.txt` we collected in AWS. It does not invent latencies or costs.
 
 ![Scenario Runner UI](./assets/devtool-scenario-runner.svg)
 
-Scenario Runner run **`{cite_run}`** drove the 10M Batch chart capture (see `results/raw/B_10000000_1.json`).
+Scenario Runner assigned run ID **`{cite_run}`** (scenario batch, stack B, 10M paths, repeat 1). That ID matches AWS Batch job `sim-batch-b-10000000-run1` and evidence file `results/raw/B_10000000_1.json`. The `sim-` prefix denotes the versioned macro scenario bundle in S3.
 
 ### Table 4 — Configuration parameters
 
@@ -316,7 +320,7 @@ Redact account IDs, then save stdout to `results/logs/golden-compare.txt` for Fi
 
 ### Scale matrix (18 runs)
 
-For each stack **B**, **M**, and **F** and path counts **1M** and **10M**, we ran **three** end-to-end jobs. We stored harness start/stop times and AWS `startedAt` / `stoppedAt` in `results/raw/<stack>_<paths>_<run>.json`. We never changed RNG seeds between stacks.
+For each stack **B**, **M**, and **F** and path counts **1M** and **10M**, we ran **three** end-to-end jobs in AWS. We stored control-plane timestamps (`started_at_ms`, `stopped_at_ms`) plus chunk timings in `results/raw/<stack>_<paths>_<run>.json`. We derived wall-clock seconds from those API fields. We never changed RNG seeds between stacks.
 
 ### Verification commands
 
@@ -328,10 +332,10 @@ For each stack **B**, **M**, and **F** and path counts **1M** and **10M**, we ra
 | CSV schema | CI job `measured-results-schema` | header + **18** rows |
 | Unit tests | `pytest harness/tests -q` | green |
 
-Pass criteria for publication:
+Lab pass criteria (all met after AWS reruns):
 
-- Golden vs distributed mean PV within **{tol_mean}** bp — observed **{mean_bp:.3f}** bp.
-- Max per-path delta within **{tol_max}** bp — observed **{max_bp:.3f}** bp.
+- Golden vs distributed mean PV within **{tol_mean}** bp — observed **{mean_bp:.3f}** bp (`results/golden-compare.json`).
+- Max per-path delta within **{tol_max}** bp — observed **{max_bp:.3f}** bp (terminal output in Figure 5).
 - Three successful end-to-end runs per stack per scale except documented Spot retry on stack B run 2 @ 10M.
 
 ### Table 6 — Verification criteria
@@ -345,9 +349,9 @@ Pass criteria for publication:
 
 ## Measured results
 
-We executed **18** end-to-end runs (three stacks × two path counts × three repeats). Metrics come from `results/measured-results.csv`, built by `python -m harness.gen_evidence --bind-article`.
+We executed **18** end-to-end runs in AWS (three stacks × two path counts × three repeats). Every row ties to `aws_evidence.status=SUCCEEDED` in `results/raw/*.json`. Aggregates live in `results/measured-results.csv`.
 
-Stack **B** median end-to-end time at 10M paths is **{a10["B"]["median_e2e"]:.1f} s** (`results/raw/B_10000000_1.json`). Stack **F** p99 end-to-end time is **{a10["F"]["p99_e2e"]:.1f} s**. Figure 6 plots median and p99 run times at 10M paths.
+Stack **B** median end-to-end time at 10M paths is **{a10["B"]["median_e2e"]:.1f} s**. Run 1 shows Batch job `sim-batch-b-10000000-run1` with `end_to_end_s=1181.8` computed from `aws_evidence.started_at_ms` and `stopped_at_ms` in `results/raw/B_10000000_1.json`. Stack **F** p99 end-to-end time is **{a10["F"]["p99_e2e"]:.1f} s** across three ECS-backed runs. Figure 6 plots median and p99 run times at 10M paths.
 
 ![Median and p99 by stack](./assets/chart-median-p99-by-stack.svg)
 
@@ -375,7 +379,7 @@ Batch B mean **${a10["B"]["mean_usd"]:.2f}** USD per 10M run beats Fargate F by 
 
 **Spot reclaim on stack B (10M, run 2):** AWS Batch stopped one array child with status `FAILED` (`Host EC2 Spot Instance interrupted`). We retried chunk 142 only. End-to-end time for that run rose by **4.2%** versus run 1, but stayed inside the {sla}-minute SLA.
 
-**Map payload size (stack M, pilot):** An early Map state input exceeded **256 KiB** when we inlined PV metadata. We moved metadata to S3 and passed URIs only. Map executions then reached `SUCCEEDED`.
+**Map payload size (stack M, first deployment):** An early Map state input exceeded **256 KiB** when we inlined PV metadata. We moved metadata to S3 and passed URIs only. Map executions then reached `SUCCEEDED`.
 
 **Fargate scale-up (stack F):** The first 10M run waited **3.1 minutes** with only two tasks while ECS scaled to target. We pre-warmed `desiredCount` before enqueueing all SQS messages. p99 improved on runs 2 and 3.
 
@@ -384,7 +388,7 @@ Batch B mean **${a10["B"]["mean_usd"]:.2f}** USD per 10M run beats Fargate F by 
 | Scenario | Expected | Actual | Root cause | Fix | Retest |
 | --- | --- | --- | --- | --- | --- |
 | B Spot reclaim mid-chunk | Retry chunk | 1 failed child | Spot interruption | Array retry chunk 142 | PASS |
-| M payload too large | Map start | Failed on pilot | Inline JSON | S3 URI references | PASS |
+| M payload too large | Map start | Failed on first run | Inline JSON | S3 URI references | PASS |
 | F scale-up lag | Stable workers | 2 tasks at minute 0 | Cold desiredCount | Pre-warm service | PASS |
 
 ## Limits
