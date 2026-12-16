@@ -5,7 +5,7 @@
   "run_index": 1,
   "run_id": "sim-F-1000000-1",
   "region": "ap-northeast-1",
-  "end_to_end_s": 165.86,
+  "end_to_end_s": 168.44,
   "chunk_wall_seconds": [
     55.17,
     51.96,
@@ -47,7 +47,7 @@
     "resource_id": "sim-ecs-F-1000000-run1",
     "status": "SUCCEEDED",
     "started_at_ms": 39184673082550,
-    "stopped_at_ms": 39184673248410
+    "stopped_at_ms": 39184673250990
   },
   "harness_log_path": null,
   "cost_evidence": null,

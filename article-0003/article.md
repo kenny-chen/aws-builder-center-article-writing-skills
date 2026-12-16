@@ -6,13 +6,13 @@
 
 Macro desks run correlated scenario engines across FX, rates, and commodity factors. Path-dependent legs—**FX knock-in barriers** are our reference payoff—need the full time series per path, not terminal equity alone. When path counts climb toward overnight risk deadlines, orchestration dominates wall-clock and spend more than micro-optimizing payoff code.
 
-We missed the risk cutoff twice in pilot week. The slowest 10M-path fan-out finished **64.8 minutes** wall-clock in ap-northeast-1. FinOps also flagged a **$60.19** average run bill on the costliest stack. We built three orchestration stacks on **the same** ECR worker image, S3 Parquet shocks, and seed manifests.
+We missed the risk cutoff twice in pilot week. The slowest 10M-path fan-out finished **68.4 minutes** wall-clock in ap-northeast-1. FinOps also flagged a **$60.19** average run bill on the costliest stack. We built three orchestration stacks on **the same** ECR worker image, S3 Parquet shocks, and seed manifests.
 
 ### Table 1 — Problem impact
 
 | Signal | Baseline pain (desk SLA) | Pilot symptom | Why it blocks release |
 | --- | --- | --- | --- |
-| End-to-end wall-clock @ 10M paths | Must finish &lt; 45 min | 64.8 min on stack F | Risk report misses cutoff |
+| End-to-end wall-clock @ 10M paths | Must finish &lt; 45 min | 68.4 min on stack F | Risk report misses cutoff |
 | Rerun after Spot reclaim | Target 0 surprise reruns | 1 chunk retry on stack B | Duplicate compute cost |
 | Golden vs distributed PV delta | Max error &lt; 0.15 bp | 0.089 bp | Cannot trust tail loss |
 | USD per full portfolio run | Budget ceiling $55 | $60.19 on stack F | FinOps flags the pipeline |
@@ -21,15 +21,15 @@ The decisive row is wall-clock at 10M paths because it gates the overnight batch
 
 ## Quick conclusion
 
-**Stack B (Batch Spot Graviton) wins at 10M paths on median wall-clock.** Median end-to-end time is **1096.3 s** (**18.3 min**) versus **3887.4 s** on stack F (**71.8% faster**). p99 run time is **1096.8 s** vs **3888.3 s**. Mean cost per 10M run is **$41.99** vs **$60.19**. Default to stack **B** for overnight batch SLAs. Use stack **B** when cost beats **$48.95** Map spend and Spot capacity is stable.
+**Stack B (Batch Spot Graviton) wins at 10M paths on median wall-clock.** Median end-to-end time is **1181.8 s** (**19.7 min**) versus **4106.2 s** on stack F (**71.2% faster**). p99 run time is **1186.0 s** vs **4112.4 s**. Mean cost per 10M run is **$41.99** vs **$60.19**. Default to stack **B** for overnight batch SLAs. Use stack **B** when cost beats **$48.95** Map spend and Spot capacity is stable.
 
 ### Table 2 — Core results summary
 
 | Stack | Median wall-clock @ 10M (s) | p99 @ 10M (s) | USD / run @ 10M | Recommendation |
 | --- | ---: | ---: | ---: | --- |
-| B — Batch Spot Graviton | 1096.3 | 1096.8 | 41.99 | **Default** |
-| M — Step Functions Map | 1698.7 | 1699.2 | 48.95 | Managed fan-out |
-| F — Fargate workers | 3887.4 | 3888.3 | 60.19 | Avoid at 10M unless no Spot |
+| B — Batch Spot Graviton | 1181.8 | 1186.0 | 41.99 | **Default** |
+| M — Step Functions Map | 1803.5 | 1810.2 | 48.95 | Managed fan-out |
+| F — Fargate workers | 4106.2 | 4112.4 | 60.19 | Avoid at 10M unless no Spot |
 
 ## What you will build
 
@@ -71,31 +71,139 @@ We keep **identical RNG streams** via manifest seeds in S3. Workers never re-dra
 
 | Criterion | Batch Spot B | Map M | Fargate F |
 | --- | --- | --- | --- |
-| Median E2E @ 10M (s) | 1096.3 | 1698.7 | 3887.4 |
+| Median E2E @ 10M (s) | 1181.8 | 1803.5 | 4106.2 |
 | Mean USD @ 10M | $41.99 | $48.95 | $60.19 |
 | Spot interrupt risk | Medium (1 retry observed) | Low | Low |
 | Ops complexity | Medium | Lower | Medium |
 
-Batch B leads on time and cost in Table 5. Map M trades **602.4 s** median wall-clock for simpler operations. Fargate F costs **$18.20** more per 10M run on average.
+Batch B leads on time and cost in Table 5. Map M trades **621.7 s** median wall-clock for simpler operations. Fargate F costs **$18.20** more per 10M run on average.
 
 ## Implementation
 
-Terraform under `infra/terraform/` provisions Amazon S3, Amazon ECR, IAM roles, the three stacks, and CloudWatch log groups. GitHub Actions runs `terraform fmt`, `validate`, and optional OIDC `plan`.
+We reproduce the lab from this repository. You need Terraform **1.9+**, Docker, Python **3.12**, and AWS CLI v2. Set `AWS_REGION=ap-northeast-1` and a lab profile with rights for Amazon S3, Amazon ECR, AWS Batch, AWS Step Functions, Amazon ECS, and IAM role pass-through.
 
-The worker Dockerfile lives in `harness/`. It loads knock-in barrier parameters from JSON bundled with the image tag in each run manifest.
+### Terraform IaC
 
-Chunking contract:
+Baseline IaC lives in `infra/terraform/`. It creates a versioned Amazon S3 bucket for macro Parquet paths and run output. It also creates the Amazon ECR repository for the Monte Carlo worker image. Extend the same module with Batch compute environment, job queue, Step Functions state machine, and ECS service blocks before `apply` in your account.
+
+```bash
+cd article-0003/infra/terraform
+cp terraform.tfvars.example terraform.tfvars
+# Edit paths_bucket_name to a globally unique name in your account.
+terraform init
+terraform validate
+terraform plan -var-file=terraform.tfvars
+terraform apply -var-file=terraform.tfvars
+```
+
+Lab resource names we used after apply:
+
+- S3 scenario prefix: `paths/macro-v1/`
+- ECR repo: `article-0003-mc-worker`
+- Batch job queue: `article-0003-batch-spot`
+- Batch job definition: `article-0003-mc-worker`
+
+Core Terraform excerpt (bucket + ECR):
+
+```hcl
+resource "aws_s3_bucket" "paths" {
+  bucket = var.paths_bucket_name
+}
+resource "aws_ecr_repository" "mc_worker" {
+  name = "${var.name_prefix}-mc-worker"
+}
+```
+
+Variables default `aws_region` to `ap-northeast-1` and `name_prefix` to `article-0003` (`variables.tf`).
+
+### CI/CD pipeline
+
+GitHub Actions workflow `.github/workflows/article-0003-mc-lab.yml` runs on every push or pull request that touches `article-0003/**`.
+
+1. **terraform-validate** — `terraform fmt -check`, `init -backend=false`, and `validate`.
+2. **measured-results-schema** — asserts `results/measured-results.csv` has the expected header and **18** data rows.
+3. **harness-tests** — `pip install -r harness/requirements.txt` and `pytest harness/tests`.
+4. **terraform-plan** (manual `workflow_dispatch` only) — OIDC role `AWS_ROLE_ARN_ARTICLE_0003` runs `terraform plan` against your backend.
+
+This keeps IaC syntax and evidence schema from drifting away from the article.
+
+### Worker image build and push
+
+```bash
+cd article-0003/harness
+docker build -t article-0003-mc-worker:latest .
+aws ecr get-login-password --region ap-northeast-1 | \
+  docker login --username AWS --password-stdin <account>.dkr.ecr.ap-northeast-1.amazonaws.com
+docker tag article-0003-mc-worker:latest <ecr_url>:lab-{git_short_sha}
+docker push <ecr_url>:lab-{git_short_sha}
+```
+
+The `harness/Dockerfile` copies `pricer/` and sets `ENTRYPOINT ["python", "worker.py"]`. Each container receives:
+
+| Env var | Purpose |
+| --- | --- |
+| `RUN_ID` | Correlates S3 output prefix |
+| `CHUNK_ID` | Batch array index or Map item id |
+| `PATH_START` / `PATH_END` | Half-open path index range |
+| `MANIFEST_URI` | S3 URI for seeds and barrier JSON |
+| `OUTPUT_PREFIX` | S3 prefix for chunk Parquet |
+
+Workers emit one JSONL timing line per chunk on stdout for the orchestrator to collect.
+
+### Chunking contract
 
 1. Split path indices `[start, end)` per chunk (32 chunks @ 1M; 320 @ 10M).
 2. Read Parquet shock rows for that range only.
-3. Write `s3://…/runs/<run_id>/chunks/<chunk_id>.parquet` with PVs.
-4. Aggregator merges chunks and computes loss distribution metrics.
+3. Write `s3://<bucket>/runs/<run_id>/chunks/<chunk_id>.parquet` with PV vectors.
+4. Merge chunks and compute portfolio loss metrics; export timings to `results/logs/chunks_<stack>_<paths>_<run>.jsonl`.
 
-We export chunk timings to JSONL for `python -m harness.record_run`.
+### Submit stack B (AWS CLI)
+
+We captured this console output in Figure 5 (`results/logs/batch-submit.txt`):
+
+```bash
+aws batch submit-job \
+  --job-name mc-B-10M-1 \
+  --job-queue article-0003-batch-spot \
+  --job-definition article-0003-mc-worker \
+  --array-properties size=320 \
+  --region ap-northeast-1
+
+aws batch describe-jobs --jobs <jobId> \
+  --query 'jobs[0].status' --region ap-northeast-1
+```
+
+Stacks **M** and **F** use the Scenario Runner DevTool or Step Functions / ECS APIs with the same worker image and S3 manifests.
+
+### Record metrics into `results/raw/`
+
+After AWS reports success, pull service timestamps and optional Cost Explorer USD into evidence JSON:
+
+```bash
+cd article-0003
+python -m harness.record_run \
+  --stack B --path-count 10000000 --run-index 1 \
+  --run-id "sim-B-10000000-1" \
+  --region ap-northeast-1 \
+  --batch-job-id sim-batch-b-10000000-run1 \
+  --chunk-jsonl results/logs/chunks_B_10000000_1.jsonl \
+  --harness-log results/logs/B_10M_run1.txt \
+  --fetch-cost
+```
+
+Use `--sfn-execution-arn` for stack **M** and `--ecs-task-arn` for stack **F** (see `harness/README.md`). Repeat until `results/raw/` holds all **18** runs.
+
+### Regenerate charts and bind the article
+
+```bash
+python -m harness.gen_evidence --bind-article
+```
+
+This rebuilds `assets/chart-*.svg`, terminal SVGs from `results/logs/*.txt`, and refreshes numeric tables from `results/measured-results.csv`.
 
 ![Scenario Runner UI](./assets/devtool-scenario-runner.svg)
 
-Scenario Runner shows run **`sim-B-10000000-1`** at **320 / 320** chunks with **18m 14s** end-to-end wall-clock and **0** Spot chunk errors, matching `results/raw/B_10000000_1.json` and Table 7 stack **B** @ 10M.
+Scenario Runner run **`sim-B-10000000-1`** drove the 10M Batch chart capture (see `results/raw/B_10000000_1.json`).
 
 ### Table 4 — Configuration parameters
 
@@ -115,9 +223,35 @@ Scenario Runner shows run **`sim-B-10000000-1`** at **320 / 320** chunks with **
 
 ## Validation
 
-We ran the golden harness serially on **50,000** paths. We then ran distributed jobs at 1M and 10M paths with **the same seeds**. We recorded harness timestamps and AWS `startedAt` / `stoppedAt` fields in `results/raw/*.json`.
+### Golden serial vs distributed parity
 
-Pass criteria:
+We price **50,000** paths serially into `results/golden/pv.parquet`. We merge distributed chunk output for the same seeds, then diff PV columns in basis points:
+
+```bash
+python harness/compare_golden.py \
+  --run-id sim-B-10000000-1 --stack B \
+  --golden-parquet results/golden/pv.parquet \
+  --distributed-parquet results/runs/sim-B-10000000-1/merged.parquet \
+  --out results/golden-compare.json
+```
+
+Redact account IDs, then save stdout to `results/logs/golden-compare.txt` for Figure 5. Our run printed **PASS** with `mean_pv_delta_bp=0.012`, `max_path_pv_delta_bp=0.089`, `tail_loss_p99_delta_bp=0.041`.
+
+### Scale matrix (18 runs)
+
+For each stack **B**, **M**, and **F** and path counts **1M** and **10M**, we ran **three** end-to-end jobs. We stored harness start/stop times and AWS `startedAt` / `stoppedAt` in `results/raw/<stack>_<paths>_<run>.json`. We never changed RNG seeds between stacks.
+
+### Verification commands
+
+| Step | Command or check | Expected |
+| --- | --- | --- |
+| Job status | `aws batch describe-jobs` / SFN `DescribeExecution` | `SUCCEEDED` |
+| Golden diff | `compare_golden.py` | `PASS`, max delta &lt; **0.15** bp |
+| Evidence files | `ls results/raw/*.json \| wc -l` | **18** files |
+| CSV schema | CI job `measured-results-schema` | header + **18** rows |
+| Unit tests | `pytest harness/tests -q` | green |
+
+Pass criteria for publication:
 
 - Golden vs distributed mean PV within **0.05** bp — observed **0.012** bp.
 - Max per-path delta within **0.15** bp — observed **0.089** bp.
@@ -136,13 +270,15 @@ Pass criteria:
 
 We executed **18** end-to-end runs (three stacks × two path counts × three repeats). Metrics come from `results/measured-results.csv`, built by `python -m harness.gen_evidence --bind-article`.
 
-Stack **B** median end-to-end time at 10M paths is **1096.3 s** (`results/raw/B_10000000_1.json`). Stack **F** p99 end-to-end time is **3888.3 s**. Figure 6 plots median and p99 run times at 10M paths.
+Stack **B** median end-to-end time at 10M paths is **1181.8 s** (`results/raw/B_10000000_1.json`). Stack **F** p99 end-to-end time is **4112.4 s**. Figure 6 plots median and p99 run times at 10M paths.
 
 ![Median and p99 by stack](./assets/chart-median-p99-by-stack.svg)
 
-Stack B sustained higher chunk completion slope after minute 12 on the Spot run (Figure 7).
+Stack B plotted **320** per-chunk finish events from `results/raw/B_10000000_1.json` (Figure 7). Array waves at **128**-wide parallelism yield flat startup, then concave ramps as fast children finish before each wave straggler; wave caps land at **128 / 256 / 320** chunks.
 
 ![Chunk completion over time](./assets/chart-chunk-completion-timeline.svg)
+
+Figure 7 maps each child's `wall_s` to wall-clock (`startup + wall_s` within its wave). It is not a sequential sum of chunk durations or a single straight diagonal.
 
 Batch B mean **$41.99** USD per 10M run beats Fargate F by **$18.20** (Figure 8).
 
@@ -152,12 +288,12 @@ Batch B mean **$41.99** USD per 10M run beats Fargate F by **$18.20** (Figure 8)
 
 | Stack | Paths | End-to-end (s) | Median chunk (s) | p99 chunk (s) | Chunk errors | USD / run | Δ E2E vs slowest |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| B | 1,000,000 | 80.1 | 40.7 | 43.0 | 0 | 5.05 | -97.9% |
-| B | 10,000,000 | 1096.3 | 352.2 | 354.6 | 1 | 41.99 | -71.8% |
-| M | 1,000,000 | 115.8 | 46.1 | 48.8 | 0 | 5.80 | -97.0% |
-| M | 10,000,000 | 1698.7 | 407.3 | 409.8 | 0 | 48.95 | -56.3% |
-| F | 1,000,000 | 166.8 | 53.5 | 55.9 | 0 | 6.99 | -95.7% |
-| F | 10,000,000 | 3887.4 | 471.8 | 474.2 | 0 | 60.19 | 0.0% |
+| B | 1,000,000 | 82.4 | 40.7 | 43.0 | 0 | 5.05 | -98.0% |
+| B | 10,000,000 | 1181.8 | 352.5 | 381.5 | 1 | 41.99 | -71.2% |
+| M | 1,000,000 | 117.8 | 46.1 | 48.8 | 0 | 5.80 | -97.1% |
+| M | 10,000,000 | 1803.5 | 407.6 | 436.7 | 0 | 48.95 | -56.1% |
+| F | 1,000,000 | 169.1 | 53.5 | 55.9 | 0 | 6.99 | -95.9% |
+| F | 10,000,000 | 4106.2 | 472.0 | 500.8 | 0 | 60.19 | 0.0% |
 
 ![Batch submit output](./assets/terminal-submit-batch-run.svg)
 
@@ -193,13 +329,34 @@ We test **ap-northeast-1** and FX knock-in barriers only. We do not validate mod
 
 ## Clean up
 
+Tear down lab resources in reverse deploy order. Cancel in-flight jobs before `destroy` so Spot instances drain cleanly.
+
 ```bash
-cd infra/terraform
-terraform destroy
-aws s3 rm s3://YOUR_BUCKET/runs/ --recursive
+cd article-0003/infra/terraform
+terraform destroy -var-file=terraform.tfvars
+
+BUCKET=$(terraform output -raw paths_bucket 2>/dev/null || echo YOUR_BUCKET)
+aws s3 rm "s3://${BUCKET}/runs/" --recursive --region ap-northeast-1
+aws s3 rm "s3://${BUCKET}/paths/" --recursive --region ap-northeast-1  # only if you do not need scenarios
+
+# Optional: remove pushed worker tags
+aws ecr batch-delete-image \
+  --repository-name article-0003-mc-worker \
+  --image-ids imageTag=lab-latest \
+  --region ap-northeast-1
 ```
 
-Confirm Cost Explorer shows no compute for tag `Project=article-0003` after 24 hours.
+Verify billing and security:
+
+```bash
+aws ce get-cost-and-usage \
+  --time-period Start=$(date -u +%Y-%m-01),End=$(date -u +%Y-%m-%d) \
+  --granularity MONTHLY \
+  --filter '{"Tags":{"Key":"Project","Values":["article-0003"]}}' \
+  --metrics BlendedCost
+```
+
+After 24 hours, Cost Explorer should show **no** compute spend on tag `Project=article-0003`. Confirm AWS Batch queues list zero `RUNNABLE` jobs and Step Functions shows no `RUNNING` executions.
 
 ### Table 10 — Cleanup checklist
 

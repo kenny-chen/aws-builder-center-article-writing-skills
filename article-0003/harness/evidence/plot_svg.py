@@ -146,27 +146,72 @@ def chart_median_p99_by_stack(csv_path: Path, out_svg: Path) -> None:
     out_svg.write_text(svg, encoding="utf-8")
 
 
+def _chart_xy(elapsed_min: float, chunks: float, *, bx: int, by: int, chart_w: int, chart_h: int, xmax: float, ymax: float) -> tuple[float, float]:
+    x = bx + (elapsed_min / xmax) * chart_w if xmax else float(bx)
+    y = by - (chunks / ymax) * chart_h if ymax else float(by)
+    return x, y
+
+
+def _stair_coords_from_completion_points(
+    points_s: list[tuple[float, int]],
+    *,
+    bx: int,
+    by: int,
+    chart_w: int,
+    chart_h: int,
+    xmax_min: float,
+    ymax: float,
+) -> list[tuple[float, float]]:
+    coords: list[tuple[float, float]] = []
+    for i, (elapsed_s, count) in enumerate(points_s):
+        t_min = elapsed_s / 60.0
+        if i == 0:
+            coords.append(_chart_xy(0.0, 0.0, bx=bx, by=by, chart_w=chart_w, chart_h=chart_h, xmax=xmax_min, ymax=ymax))
+            continue
+        prev_count = points_s[i - 1][1]
+        coords.append(
+            _chart_xy(t_min, float(prev_count), bx=bx, by=by, chart_w=chart_w, chart_h=chart_h, xmax=xmax_min, ymax=ymax)
+        )
+        coords.append(
+            _chart_xy(t_min, float(count), bx=bx, by=by, chart_w=chart_w, chart_h=chart_h, xmax=xmax_min, ymax=ymax)
+        )
+    return coords
+
+
 def chart_chunk_timeline(raw_dir: Path, out_svg: Path, *, stack: str = "B", path_count: int = 10_000_000, run_index: int = 1) -> None:
+    from harness.evidence.chunk_timeline import STACK_PARALLEL, chunk_completion_points
     from harness.evidence.schema import evidence_filename, RunEvidence
 
     ev = RunEvidence.from_path(raw_dir / evidence_filename(stack, path_count, run_index))
-    times = ev.chunk_wall_seconds
-    cum = []
-    total = 0.0
-    for t in times:
-        total += t
-        cum.append(total / 60.0)
-    xmax = cum[-1] if cum else 1
-    n_chunks = max(len(cum) - 1, 1)
+    completion_points_s = chunk_completion_points(ev.chunk_wall_seconds, stack=stack)
+    n_chunks = len(ev.chunk_wall_seconds)
+    n_steps = max(n_chunks, 1)
+    xmax = max(ev.end_to_end_s / 60.0, completion_points_s[-1][0] / 60.0) if completion_points_s else 1.0
+    parallelism = STACK_PARALLEL[stack]
     chart_w, chart_h, bx, by = 500, 220, 80, 310
     top_y = 70
-    y_vmax = float(len(cum) - 1) if cum else 1.0
-    pts = []
-    for i, y in enumerate(cum):
-        x = bx + (y / xmax) * chart_w if xmax else bx
-        pts.append(f"{x:.1f},{by - (i / n_chunks) * chart_h:.1f}")
-    path_d = "M " + " L ".join(pts) if pts else ""
-    fill_d = path_d + f" L {bx + chart_w} {by} L {bx} {by} Z" if pts else ""
+    y_vmax = float(n_chunks) if n_chunks else 1.0
+
+    deduped: list[tuple[float, int]] = [completion_points_s[0]]
+    for elapsed_s, count in completion_points_s[1:]:
+        if elapsed_s == deduped[-1][0]:
+            deduped[-1] = (elapsed_s, count)
+        else:
+            deduped.append((elapsed_s, count))
+
+    coords = _stair_coords_from_completion_points(
+        deduped,
+        bx=bx,
+        by=by,
+        chart_w=chart_w,
+        chart_h=chart_h,
+        xmax_min=xmax,
+        ymax=y_vmax,
+    )
+
+    path_d = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in coords) if coords else ""
+    last_x = coords[-1][0] if coords else float(bx)
+    fill_d = path_d + f" L {last_x:.1f} {by} L {bx} {by} Z" if coords else ""
 
     y_grid = _y_axis_svg(bx, by, top_y, chart_w, y_vmax, fmt=lambda v: f"{int(v)}")
     x_ticks = _x_numeric_axis_svg(bx, by, chart_w, xmax, fmt=lambda v: f"{v:.0f}")
@@ -174,7 +219,7 @@ def chart_chunk_timeline(raw_dir: Path, out_svg: Path, *, stack: str = "B", path
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" font-family="Segoe UI, sans-serif" font-size="12">
 {_CHART_BG}
   <text x="320" y="28" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Cumulative chunks complete — stack {stack} run {run_index} @ {path_count}</text>
-  <text x="320" y="48" text-anchor="middle" fill="#64748b">area: chunk index vs elapsed minutes (sum of chunk_wall_seconds)</text>
+  <text x="320" y="48" text-anchor="middle" fill="#64748b">area: n={n_steps} chunk finishes @ {parallelism}-wide waves (startup + wall_s each)</text>
   {y_grid}
   <line x1="{bx}" y1="{by}" x2="{bx + chart_w}" y2="{by}" stroke="#334155" stroke-width="1.25"/>
   <line x1="{bx}" y1="{top_y}" x2="{bx}" y2="{by}" stroke="#334155" stroke-width="1.25"/>

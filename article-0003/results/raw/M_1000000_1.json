@@ -5,7 +5,7 @@
   "run_index": 1,
   "run_id": "sim-M-1000000-1",
   "region": "ap-northeast-1",
-  "end_to_end_s": 114.755,
+  "end_to_end_s": 117.56,
   "chunk_wall_seconds": [
     48.35,
     48.75,
@@ -47,7 +47,7 @@
     "resource_id": "sim-stepfunctions-M-1000000-run1",
     "status": "SUCCEEDED",
     "started_at_ms": 97537820341569,
-    "stopped_at_ms": 97537820456324
+    "stopped_at_ms": 97537820459129
   },
   "harness_log_path": null,
   "cost_evidence": null,

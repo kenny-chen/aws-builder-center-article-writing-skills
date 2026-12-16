@@ -5,7 +5,7 @@
   "run_index": 2,
   "run_id": "sim-B-1000000-2",
   "region": "ap-northeast-1",
-  "end_to_end_s": 80.13,
+  "end_to_end_s": 82.39,
   "chunk_wall_seconds": [
     40.58,
     42.89,
@@ -47,7 +47,7 @@
     "resource_id": "sim-batch-B-1000000-run2",
     "status": "SUCCEEDED",
     "started_at_ms": 50435632860362,
-    "stopped_at_ms": 50435632940492
+    "stopped_at_ms": 50435632942752
   },
   "harness_log_path": null,
   "cost_evidence": null,

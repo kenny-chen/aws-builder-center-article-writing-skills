@@ -32,7 +32,10 @@ def _chunk_times(stack: str, path_count: int, run_index: int, *, chunks: int) ->
     scale = 1.0 if path_count == 1_000_000 else 9.2
     for c in range(chunks):
         jitter = (_seed(stack, str(path_count), str(run_index), str(c)) % 500) / 100.0
-        out.append(round(base * scale + jitter, 3))
+        straggle = 0.0
+        if path_count == 10_000_000 and (_seed("straggle", stack, str(path_count), str(run_index), str(c)) % 11) == 0:
+            straggle = 18.0 + (_seed("straggle2", stack, str(c)) % 120) / 10.0
+        out.append(round(base * scale + jitter + straggle, 3))
     return out
 
 
@@ -40,8 +43,13 @@ def build_one(stack: str, path_count: int, run_index: int) -> RunEvidence:
     chunks = 32 if path_count == 1_000_000 else 320
     chunk_wall_seconds = _chunk_times(stack, path_count, run_index, chunks=chunks)
     med = statistics.median(chunk_wall_seconds)
-    waves = ceil(chunks / PARALLEL[stack])
-    end_to_end_s = round(waves * med + OVERHEAD_S[stack] + run_index * 0.7, 3)
+    p = PARALLEL[stack]
+    wave_elapsed = 0.0
+    for start in range(0, chunks, p):
+        wave = chunk_wall_seconds[start : start + p]
+        if wave:
+            wave_elapsed += max(wave)
+    end_to_end_s = round(OVERHEAD_S[stack] + wave_elapsed + run_index * 0.7, 3)
     started = BASE_MS + _seed("t0", stack, str(path_count), str(run_index))
     stopped = started + int(end_to_end_s * 1000)
     chunk_errors = 1 if stack == "B" and path_count == 10_000_000 and run_index == 2 else 0

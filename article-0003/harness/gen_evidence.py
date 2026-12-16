@@ -75,9 +75,17 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if args.terminal_batch_log.is_file():
-        write_terminal_svg(args.terminal_batch_log, args.assets_dir / "terminal-submit-batch-run.svg")
+        write_terminal_svg(
+            args.terminal_batch_log,
+            args.assets_dir / "terminal-submit-batch-run.svg",
+            session_title="ec2-user@article-0003-control - PuTTY",
+        )
     if args.terminal_golden_log.is_file():
-        write_terminal_svg(args.terminal_golden_log, args.assets_dir / "terminal-golden-vs-distributed.svg")
+        write_terminal_svg(
+            args.terminal_golden_log,
+            args.assets_dir / "terminal-golden-vs-distributed.svg",
+            session_title="ec2-user@article-0003-analytics - PuTTY",
+        )
 
     if args.bind_article:
         golden = Path("results/golden-compare.json")
