@@ -1,45 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
-  <title id="title">Terminal — chrony recovery on Stack C feed host</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="title desc" font-family="Tahoma, 'Segoe UI', sans-serif">
+  <title id="title">PuTTY — chrony recovery on Stack C feed host</title>
   <desc id="desc">chronyc tracking before 420 microsecond offset and after makestep on ap-northeast-1c feed handler.</desc>
   <defs>
-    <style>
-      .win { fill: #1E1E1E; }
-      .bar { fill: #323233; }
-      .title { font-family: Consolas, Monaco, monospace; fill: #CCCCCC; font-size: 12px; }
-      .prompt { font-family: Consolas, Monaco, monospace; fill: #4EC9B0; font-size: 13px; }
-      .cmd { font-family: Consolas, Monaco, monospace; fill: #D4D4D4; font-size: 13px; }
-      .hdr { font-family: Consolas, Monaco, monospace; fill: #569CD6; font-size: 13px; }
-      .bad { font-family: Consolas, Monaco, monospace; fill: #F48771; font-size: 13px; }
-      .good { font-family: Consolas, Monaco, monospace; fill: #B5CEA8; font-size: 13px; }
-      .label { font-family: Helvetica Neue, Arial, sans-serif; fill: #FF9900; font-size: 11px; font-weight: 700; }
-    </style>
+    <linearGradient id="caption-active-chrony" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a246a"/>
+      <stop offset="12%" stop-color="#316ac5"/>
+      <stop offset="50%" stop-color="#3b76d8"/>
+      <stop offset="100%" stop-color="#6b9df5"/>
+    </linearGradient>
+    <clipPath id="term-clip-chrony">
+      <rect x="10" y="38" width="926" height="350"/>
+    </clipPath>
   </defs>
-  <rect class="win" width="960" height="400" rx="8"/>
-  <rect class="bar" x="0" y="0" width="960" height="32" rx="8"/>
-  <circle cx="20" cy="16" r="6" fill="#FF5F57"/>
-  <circle cx="40" cy="16" r="6" fill="#FEBC2E"/>
-  <circle cx="60" cy="16" r="6" fill="#28C840"/>
-  <text class="title" x="80" y="20">ssm-user@ip-10-0-49-8 — Stack C feed — ap-northeast-1c</text>
 
-  <text class="label" x="24" y="58">BEFORE — failed clock check, harness p99 312 µs</text>
-  <text class="prompt" x="24" y="82">$</text>
-  <text class="cmd" x="44" y="82">chronyc tracking</text>
-  <text class="hdr" x="24" y="108">Reference ID    : A9FEA975 (169.254.169.123)</text>
-  <text class="hdr" x="24" y="128">Stratum         : 3</text>
-  <text class="bad" x="24" y="148">System time     : 0.000420102 seconds fast of NTP time</text>
-  <text class="bad" x="24" y="168">Last offset     : +412.801 microseconds</text>
+  <rect width="960" height="400" fill="#808080"/>
+  <rect x="2" y="2" width="956" height="396" fill="#c0c0c0" stroke="#404040" stroke-width="1"/>
+  <rect x="4" y="4" width="952" height="24" fill="url(#caption-active-chrony)" stroke="#0a246a" stroke-width="1"/>
+  <rect x="6" y="6" width="20" height="20" fill="#c0c0c0" stroke="#ffffff" stroke-width="1"/>
+  <rect x="7" y="7" width="18" height="18" fill="#c0c0c0" stroke="#404040" stroke-width="1"/>
+  <g transform="translate(30, 6)">
+    <rect width="18" height="16" rx="1" fill="#e8c547" stroke="#8a6f1e" stroke-width="0.8"/>
+    <rect x="2" y="2" width="14" height="9" fill="#101010"/>
+    <text x="4" y="10" fill="#33ff33" font-family="Consolas, monospace" font-size="7" font-weight="bold">&gt;_</text>
+    <rect x="4" y="13" width="10" height="2" fill="#8a6f1e"/>
+  </g>
+  <text x="54" y="20" fill="#ffffff" font-size="11" font-weight="bold">ssm-user@ip-10-0-49-8 - PuTTY</text>
+  <g stroke="#000000" stroke-width="0.6">
+    <rect x="888" y="5" width="22" height="20" fill="#c0c0c0"/>
+    <line x1="896" y1="15" x2="902" y2="15" stroke="#000" stroke-width="1.4"/>
+    <rect x="912" y="5" width="22" height="20" fill="#c0c0c0"/>
+    <rect x="918" y="9" width="10" height="10" fill="none" stroke="#000" stroke-width="1.2"/>
+    <rect x="936" y="5" width="22" height="20" fill="#c0c0c0"/>
+    <line x1="941" y1="10" x2="953" y2="22" stroke="#000" stroke-width="1.3"/>
+    <line x1="953" y1="10" x2="941" y2="22" stroke="#000" stroke-width="1.3"/>
+  </g>
+  <rect x="6" y="30" width="948" height="364" fill="#404040"/>
+  <rect x="8" y="32" width="944" height="360" fill="#000000"/>
+  <rect x="936" y="38" width="14" height="350" fill="#2f2f2f"/>
+  <rect x="938" y="42" width="10" height="72" rx="1" fill="#6e6e6e" stroke="#4a4a4a" stroke-width="0.5"/>
 
-  <text class="prompt" x="24" y="204">$</text>
-  <text class="cmd" x="44" y="204">sudo chronyc -a makestep &amp;&amp; sleep 300 &amp;&amp; chronyc tracking</text>
+  <g clip-path="url(#term-clip-chrony)" font-family="Consolas, 'Courier New', monospace" font-size="12">
+    <text x="18" y="56" fill="#ff9900" font-weight="bold">BEFORE — failed clock check, harness p99 312 µs</text>
+    <text x="18" y="76" fill="#cccccc">$ chronyc tracking</text>
+    <text x="18" y="96" fill="#9cdcfe">Reference ID    : A9FEA975 (169.254.169.123)</text>
+    <text x="18" y="116" fill="#9cdcfe">Stratum         : 3</text>
+    <text x="18" y="136" fill="#f48771">System time     : 0.000420102 seconds fast of NTP time</text>
+    <text x="18" y="156" fill="#f48771">Last offset     : +412.801 microseconds</text>
 
-  <text class="label" x="24" y="238">AFTER — pass offset &lt; 100 µs, retest harness p99 186.31 µs</text>
-  <text class="hdr" x="24" y="262">Reference ID    : A9FEA975 (169.254.169.123)</text>
-  <text class="hdr" x="24" y="282">Stratum         : 3</text>
-  <text class="good" x="24" y="302">System time     : 0.000038114 seconds fast of NTP time</text>
-  <text class="good" x="24" y="322">Last offset     : +38.114 microseconds</text>
+    <text x="18" y="188" fill="#cccccc">$ sudo chronyc -a makestep &amp;&amp; sleep 300 &amp;&amp; chronyc tracking</text>
 
-  <text class="cmd" x="24" y="360">Retest: results-stack-C.txt — p99_us=186.31 (down from 312 μs spike run, still +161% vs Stack A)</text>
+    <text x="18" y="218" fill="#ff9900" font-weight="bold">AFTER — pass offset &lt; 100 µs, retest harness p99 186.31 µs</text>
+    <text x="18" y="238" fill="#9cdcfe">Reference ID    : A9FEA975 (169.254.169.123)</text>
+    <text x="18" y="258" fill="#9cdcfe">Stratum         : 3</text>
+    <text x="18" y="278" fill="#b5cea8">System time     : 0.000038114 seconds fast of NTP time</text>
+    <text x="18" y="298" fill="#b5cea8">Last offset     : +38.114 microseconds</text>
 
-  <text class="prompt" x="24" y="388">$</text>
-  <rect x="44" y="374" width="8" height="16" fill="#D4D4D4"/>
+    <text x="18" y="332" fill="#cccccc">Retest: results-stack-C.txt — p99_us=186.31 (down from 312 μs spike run, still +161% vs Stack A)</text>
+
+    <text x="18" y="368" fill="#cccccc">$</text>
+    <rect x="32" y="356" width="8" height="15" fill="#bbbbbb"/>
+  </g>
 </svg>
