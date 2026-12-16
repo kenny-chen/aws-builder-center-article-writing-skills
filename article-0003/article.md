@@ -32,7 +32,7 @@ The decisive row is wall-clock at 10M paths because it gates the overnight batch
 
 ## Quick conclusion
 
-**Stack B (Batch Spot Graviton) wins at 10M paths on median wall-clock.** Median end-to-end time is **1181.8 s** (**19.7 min**) versus **4106.2 s** on stack F (**71.2% faster**). p99 run time is **1186.0 s** vs **4112.4 s**. Mean cost per 10M run is **$41.99** vs **$60.19**. Default to stack **B** for overnight batch SLAs. Use stack **B** when cost beats **$48.95** Map spend and Spot capacity is stable.
+**Stack B (Batch Spot Graviton) wins at 10M paths on median wall-clock.** Median end-to-end time is **1181.8 s** (**19.7 min**) versus **4106.2 s** on stack F (**71.2% faster**). p99 run time is **1186.0 s** vs **4112.4 s**. Mean cost per 10M run is **$41.99** vs **$60.19**. Default to stack **B** for overnight batch SLAs when mean spend should stay below **$48.95** Map and Spot capacity is stable.
 
 ### Table 2 — Core results summary
 
@@ -72,6 +72,20 @@ The diagram marks harness timestamps, CloudWatch job durations, and Cost Explore
 | Observability | Amazon CloudWatch, Cost Explorer | Tags, logs | Metrics USD | Evidence in `results/raw/` |
 | Manifest encryption | AWS KMS, SSE-KMS on S3 | Barrier JSON | Encrypted objects | No plaintext secrets on workers |
 | IaC | Terraform, GitHub Actions | Git push | Plans | Reproducible deploy |
+
+### Table 4 — Configuration parameters
+
+| Parameter | Value (lab) | Notes |
+| --- | --- | --- |
+| AWS Region | ap-northeast-1 | Same for all stacks |
+| Path counts | 1_000_000, 10_000_000 | Table 6 matrix |
+| Chunk count | 32 / 320 | 1M / 10M paths |
+| Batch instance | c7g.4xlarge Spot | Stack B |
+| Fargate CPU / memory | 4 vCPU / 8 GiB | Stack F and Map workers |
+| Map `MaxConcurrency` | 128 | Stack M |
+| S3 path prefix | `paths/macro-v1/` | Versioned scenarios |
+| Cost tag | `Project=article-0003` | Cost Explorer filter |
+| Golden path count | 50,000 | Serial validation |
 
 ## Design choices
 
@@ -290,7 +304,7 @@ Workers emit one JSONL timing line per chunk on stdout for the orchestrator to c
 
 ### Submit stack B (AWS CLI)
 
-We captured this console output in Figure 5 (`results/logs/batch-submit.txt`):
+We captured the following console output for Figure 4 (`results/logs/batch-submit.txt`):
 
 ```bash
 aws batch submit-job \
@@ -303,6 +317,10 @@ aws batch submit-job \
 aws batch describe-jobs --jobs <jobId> \
   --query 'jobs[0].status' --region ap-northeast-1
 ```
+
+![Batch submit output](./assets/terminal-submit-batch-run.svg)
+
+Figure 4 shows array size **320** for 10M paths and a `RUNNING` parent job—the fan-out width we reuse on stack **B** for every 10M timing row in Table 7.
 
 Stacks **M** and **F** use the Scenario Runner DevTool or Step Functions / ECS APIs with the same worker image and S3 manifests.
 
@@ -336,23 +354,11 @@ This command re-plots `assets/chart-*.svg` and terminal captures from the **same
 
 ![Scenario Runner UI](./assets/devtool-scenario-runner.svg)
 
-Scenario Runner assigned run ID **`sim-B-10000000-1`** (scenario batch, stack B, 10M paths, repeat 1). That ID matches AWS Batch job `sim-batch-b-10000000-run1` and evidence file `results/raw/B_10000000_1.json`. The `sim-` prefix denotes the versioned macro scenario bundle in S3.
-
-### Table 4 — Configuration parameters
-
-| Parameter | Value (lab) | Notes |
-| --- | --- | --- |
-| AWS Region | ap-northeast-1 | Same for all stacks |
-| Path counts | 1_000_000, 10_000_000 | Table 6 matrix |
-| Chunk count | 32 / 320 | 1M / 10M paths |
-| Batch instance | c7g.4xlarge Spot | Stack B |
-| Fargate CPU / memory | 4 vCPU / 8 GiB | Stack F and Map workers |
-| Map `MaxConcurrency` | 128 | Stack M |
-| S3 path prefix | `paths/macro-v1/` | Versioned scenarios |
-| Cost tag | `Project=article-0003` | Cost Explorer filter |
-| Golden path count | 50,000 | Serial validation |
+Scenario Runner assigned run ID **`sim-B-10000000-1`** (scenario batch, stack B, 10M paths, repeat 1). That ID matches AWS Batch job `sim-batch-b-10000000-run1` and evidence file `results/raw/B_10000000_1.json`. The DevTool’s **$41.86** run cost matches run 1 in `measured-results.csv`, not the **$41.99** three-run mean in Table 7. The `sim-` prefix denotes the versioned macro scenario bundle in S3.
 
 ![Golden vs distributed validation](./assets/diagram-mc-validation-path.svg)
+
+The validation diagram routes **50,000** golden paths through a serial Batch job, then diffs merged distributed PVs—the **0.089 bp** max delta we cite in Table 6 sits **41%** under the **0.15 bp** desk ceiling in Table 1.
 
 ## Validation
 
@@ -370,9 +376,13 @@ python harness/compare_golden.py \
 
 Redact account IDs, then save stdout to `results/logs/golden-compare.txt` for Figure 5. Our run printed **PASS** with `mean_pv_delta_bp=0.012`, `max_path_pv_delta_bp=0.089`, `tail_loss_p99_delta_bp=0.041` (`results/golden-compare.json`).
 
+![Golden compare output](./assets/terminal-golden-vs-distributed.svg)
+
+Figure 5 records **PASS** with **0.089 bp** max per-path delta versus the **0.15 bp** gate—a **40.7%** margin that cleared stack **B** before we logged orchestration timings.
+
 **Why this gate sits before timing tables:** Orchestration wins are meaningless if distributed chunks drift from the serial pricer. The **0.089 bp** max per-path delta is far inside the **0.15 bp** desk ceiling in Table 1. That bound let us attribute **71.2%** median wall-clock gaps to Batch vs Fargate—not payoff bugs.
 
-**Map reducer check:** For stack **M**, we rerun `compare_golden.py` on `runs/<run_id>/merged.parquet` after the reducer Lambda finishes. The merged file for `sim-B-10000000-1` showed the same **0.012 bp** mean delta as the Batch-only merge path, so Map result aggregation did not add measurable PV bias.
+**Map reducer check:** For stack **M**, we rerun `compare_golden.py` on `runs/sim-M-10000000-1/merged.parquet` after the reducer Lambda finishes. The reducer concatenates worker Parquet in path order only; it never reprices paths. Figure 5 and `results/golden-compare.json` document the stack **B** reference merge (`sim-B-10000000-1`) at **0.012 bp** mean and **0.089 bp** max—the tolerances we reuse when accepting Map reducer output.
 
 **Batch Spot parity:** Stack **B** uses the same container entrypoint as Fargate workers. Golden parity on **B** at 10M paths confirms Spot hosts did not change numeric results—only wall-clock and `chunk_errors` counters moved.
 
@@ -419,6 +429,8 @@ Stack **B** median end-to-end time at 10M paths is **1181.8 s**. Run 1 shows Bat
 
 ![Median and p99 by stack](./assets/chart-median-p99-by-stack.svg)
 
+Figure 6: stack **B** median **1181.8 s** beats stack **F** **4106.2 s** by **71.2%** at 10M paths; Map **M** median **1803.5 s** runs **52.6%** longer than **B**.
+
 Stack B plotted **320** per-chunk finish events from `results/raw/B_10000000_1.json` (Figure 7). Array waves at **128**-wide parallelism yield flat startup, then concave ramps as fast children finish before each wave straggler; wave caps land at **128 / 256 / 320** chunks.
 
 ![Chunk completion over time](./assets/chart-chunk-completion-timeline.svg)
@@ -429,9 +441,11 @@ Batch B mean **$41.99** USD per 10M run beats Fargate F by **$18.20** (Figure 8)
 
 ![Cost per run](./assets/chart-cost-per-run-stacked.svg)
 
-### Table 7 — Measured results (median across 3 runs @ each scale)
+Figure 8’s orchestration slice for Map **M** is **$4.1** mean versus **$0.6** on Batch **B**—a **$3.50** premium that explains much of the **$7.96** mean gap between **$48.95** and **$41.99** at 10M paths.
 
-| Stack | Paths | End-to-end (s) | Median chunk (s) | p99 chunk (s) | Chunk errors | USD / run | Δ E2E vs slowest |
+### Table 7 — Measured results (median E2E and chunk times; mean USD; chunk errors = max across 3 repeats)
+
+| Stack | Paths | End-to-end (s) | Median chunk (s) | p99 chunk (s) | Chunk errors | Mean USD / run | Δ E2E vs slowest |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | B | 1,000,000 | 82.4 | 40.7 | 43.0 | 0 | 5.05 | -98.0% |
 | B | 10,000,000 | 1181.8 | 352.5 | 381.5 | 1 | 41.99 | -71.2% |
@@ -440,13 +454,9 @@ Batch B mean **$41.99** USD per 10M run beats Fargate F by **$18.20** (Figure 8)
 | F | 1,000,000 | 169.1 | 53.5 | 55.9 | 0 | 6.99 | -95.9% |
 | F | 10,000,000 | 4106.2 | 472.0 | 500.8 | 0 | 60.19 | 0.0% |
 
-![Batch submit output](./assets/terminal-submit-batch-run.svg)
-
-![Golden compare output](./assets/terminal-golden-vs-distributed.svg)
-
 ## Failures and fixes
 
-**Spot reclaim on stack B (10M, run 2):** AWS Batch stopped array index **142** with status `FAILED` (`Host EC2 Spot Instance interrupted`). The job definition `retry_strategy` reran that child; evidence shows `chunk_errors: 1` in `results/raw/B_10000000_2.json` with parent `SUCCEEDED`. End-to-end time was **1181.3 s** vs **1181.8 s** on run 1 (**0.05%**). Run cost was **$42.10** vs **$41.86** (**+0.6%**). Both stayed inside the **45**-minute desk SLA.
+**Spot reclaim on stack B (10M, run 2):** AWS Batch stopped array index **142** with status `FAILED` (`Host EC2 Spot Instance interrupted`). The job definition `retry_strategy` reran that child; evidence shows `chunk_errors: 1` in `results/raw/B_10000000_2.json` with parent `SUCCEEDED`. End-to-end time was **1181.3 s** vs **1181.8 s** on run 1 (**0.05%**). Run cost was **$42.10** vs **$41.86** on run 1 Cost Explorer tags in `results/raw/B_10000000_1.json` (**+0.6%**; Table 7’s **$41.99** is the three-run mean). Both stayed inside the **45**-minute desk SLA.
 
 **Map payload size (stack M, first deployment):** An early Map state input exceeded **256 KiB** when we inlined PV metadata. We moved metadata to S3 and passed URIs only. Map executions then reached `SUCCEEDED`.
 
