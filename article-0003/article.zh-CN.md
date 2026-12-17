@@ -1,4 +1,4 @@
-# 千万条路径的隔夜考题：AWS 路径依赖宏观组合蒙特卡洛的三种编排实测
+# 基于AWS的路径依赖型宏观投资组合蒙特卡洛模拟：Batch Spot Graviton、Step Functions Map与Fargate的性能比较研究
 
 ![封面 — 3:1 时装大片风格棚拍：优雅女士（约 50 岁）坐在豪华轿车后排，四分之三侧面视角，窗外夜景虚化](./assets/cover-macro-desk-2x1.jpg)
 
