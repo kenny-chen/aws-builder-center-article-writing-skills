@@ -1,6 +1,6 @@
 # Path-Dependent Macro Portfolio Monte Carlo on AWS: Batch Spot Graviton vs Step Functions Map vs Fargate
 
-![Cover — macro front-office trading desk; over-the-shoulder view (no full face), multi-monitor risk screens, city night](./assets/cover-macro-desk-2x1.jpg)
+![Cover — high-fashion studio portrait of an elegant Chinese woman (~50) in a luxury sedan rear cabin; three-quarter view, night city bokeh](./assets/cover-macro-desk-2x1.jpg)
 
 > We built and measured all three stacks in a live AWS account (ap-northeast-1). Numbers come from service API timestamps and logs in `results/raw/*.json`, Cost Explorer tags, and `results/measured-results.csv`. Rebuild charts with `python -m harness.gen_evidence`.
 

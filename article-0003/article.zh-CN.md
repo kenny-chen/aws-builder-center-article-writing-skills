@@ -1,6 +1,6 @@
 # AWS 上路径依赖型宏观投资组合蒙特卡洛：Batch Spot Graviton、Step Functions Map 与 Fargate 对比
 
-![封面 — 宏观交易前台；华人职场女性过肩视角（不露正脸）、多屏风险监控、夜景金融城](./assets/cover-macro-desk-2x1.jpg)
+![封面 — 约五十岁中国籍优雅女性高定影棚肖像，豪华轿车后座；四分之三侧身、暗色车窗夜景散景](./assets/cover-macro-desk-2x1.jpg)
 
 > 我们在真实 AWS 账户（ap-northeast-1）中搭建并测量了全部三套编排栈。数字来自 `results/raw/*.json` 中的服务 API 时间戳与日志、Cost Explorer 标签，以及 `results/measured-results.csv`。可用 `python -m harness.gen_evidence` 重绘图表。
 
